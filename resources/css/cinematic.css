@@ -1008,3 +1008,18 @@ html.lenis, html.lenis body {
     .cin-page-section { padding: 4rem 1.5rem; }
     .cin-contact-grid { grid-template-columns: 1fr; }
 }
+
+/* The contact form must shrink even when a third-party widget has an intrinsic width. */
+.cin-enquiry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.cin-enquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cin-enquiry-grid > *, .cin-enquiry-fields > * { min-width: 0; }
+.cin-enquiry-details { overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .cin-enquiry-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .cin-enquiry-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .cin-enquiry-grid .cin-glass-panel { padding: 1.25rem; }
+}

@@ -30,6 +30,10 @@
    php artisan migrate --seed
    ```
 
+### Deployment maintenance
+
+Run `php artisan optimize:clear` from the hosting terminal or deployment job when you need to clear caches. Do not expose deployment maintenance through a public web route.
+
 ### Composer troubleshooting
 
 - If Composer reports lock file mismatch, regenerate the lock file:

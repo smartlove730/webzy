@@ -23,10 +23,10 @@
     {{-- ══ CONTACT FORM + DETAILS ══ --}}
     <section class="cin-page-section">
         <div class="container">
-            <div class="cin-two-col" style="align-items:start;">
+            <div class="cin-two-col cin-enquiry-grid">
 
                 {{-- Left: Form --}}
-                <div class="cin-reveal-left">
+                <div class="cin-reveal">
                     @if(!empty($status))
                         <div class="cin-form-success cin-reveal">
                             <i class="fa fa-check-circle" style="margin-right:0.5rem;"></i> {{ $status }}
@@ -68,7 +68,7 @@
                                 </div>
                                 <div id="contact-error" class="cin-form-error" style="display:none; margin-bottom: 1rem; text-align: center;"></div>
 
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div class="cin-enquiry-fields">
                                     <div class="cin-form-group">
                                         <label class="cin-form-label" for="name">Name</label>
                                         <input type="text" name="name" id="name" class="cin-form-input" placeholder="Your full name" required>
@@ -79,7 +79,7 @@
                                     </div>
                                 </div>
 
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div class="cin-enquiry-fields">
                                     <div class="cin-form-group">
                                         <label class="cin-form-label" for="phone">Phone</label>
                                         <input type="text" name="phone" id="phone" class="cin-form-input" placeholder="Your contact number">
@@ -97,7 +97,7 @@
 
                                 @if(!empty($settings['recaptcha_site_key']))
                                     <div class="cin-form-group">
-                                        <div class="g-recaptcha" data-sitekey="{{ $settings['recaptcha_site_key'] }}"></div>
+                                        <div class="g-recaptcha" data-size="compact" data-sitekey="{{ $settings['recaptcha_site_key'] }}"></div>
                                     </div>
                                 @endif
 
@@ -110,20 +110,22 @@
                 </div>
 
                 {{-- Right: Contact Details --}}
-                <div class="cin-reveal-right">
+                <div class="cin-reveal cin-enquiry-details">
                     <div class="cin-glass-panel cin-tilt-card" style="margin-bottom:2rem;">
                         <h3 style="font-size:1.2rem;margin-bottom:1.5rem;">Contact Information</h3>
 
                         <div style="display:flex;flex-direction:column;gap:2rem;">
-                            <div style="display:flex;align-items:flex-start;gap:1rem;">
-                                <div class="cin-feature-icon" style="min-width:48px;width:48px;height:48px;margin-bottom:0;">
-                                    <x-icon name="location" size="20" />
+                            @if(filled($settings['address'] ?? null))
+                                <div style="display:flex;align-items:flex-start;gap:1rem;">
+                                    <div class="cin-feature-icon" style="min-width:48px;width:48px;height:48px;margin-bottom:0;">
+                                        <x-icon name="location" size="20" />
+                                    </div>
+                                    <div>
+                                        <strong style="display:block;font-size:0.82rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);margin-bottom:0.3rem;">Address</strong>
+                                        <span style="color:#fff;">{{ $settings['address'] }}</span>
+                                    </div>
                                 </div>
-                                <div>
-                                    <strong style="display:block;font-size:0.82rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);margin-bottom:0.3rem;">Address</strong>
-                                    <span style="color:#fff;">{{ $settings['address'] ?? '123 Innovation Drive, Tech City' }}</span>
-                                </div>
-                            </div>
+                            @endif
                             <div style="display:flex;align-items:flex-start;gap:1rem;">
                                 <div class="cin-feature-icon" style="min-width:48px;width:48px;height:48px;margin-bottom:0;">
                                     <x-icon name="email" size="20" />
