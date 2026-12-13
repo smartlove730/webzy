@@ -19,7 +19,7 @@ class ServiceController extends Controller
      */
     public function index(): View
     {
-        $services = Service::orderBy('id')->paginate(6);
+        $services = Service::where('status', true)->orderBy('id')->paginate(6);
         // Retrieve page meta for services page
         $page = Page::where('slug', 'services')->first();
         return view('front.services.index', compact('services', 'page'));
@@ -30,7 +30,7 @@ class ServiceController extends Controller
      */
     public function show(string $slug): View
     {
-        $service = Service::where('slug', $slug)->firstOrFail();
+        $service = Service::where('status', true)->where('slug', $slug)->firstOrFail();
         return view('front.services.show', compact('service'));
     }
 }

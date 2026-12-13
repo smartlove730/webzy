@@ -53,6 +53,16 @@
                     <input type="url" name="default_canonical_url" id="default_canonical_url" value="{{ old('default_canonical_url', $settings['default_canonical_url'] ?? '') }}"
                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://webzy.co.in">
                 </div>
+                <div class="md:col-span-1">
+                    <label for="recaptcha_site_key" class="block text-sm font-medium text-gray-700">reCAPTCHA Site Key</label>
+                    <input type="text" name="recaptcha_site_key" id="recaptcha_site_key" value="{{ old('recaptcha_site_key', $settings['recaptcha_site_key'] ?? '') }}"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="md:col-span-1">
+                    <label for="recaptcha_secret_key" class="block text-sm font-medium text-gray-700">reCAPTCHA Secret Key</label>
+                    <input type="text" name="recaptcha_secret_key" id="recaptcha_secret_key" value="{{ old('recaptcha_secret_key', $settings['recaptcha_secret_key'] ?? '') }}"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                </div>
             </div>
             <div class="mt-6">
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save Settings</button>

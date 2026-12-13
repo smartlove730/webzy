@@ -44,12 +44,16 @@
                     </div>
                 </div>
                 <div class="bento-item reveal-right" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-                    <i class="fa fa-rocket" style="font-size:3rem; color:var(--primary); margin-bottom:1rem;"></i>
+                    <div class="cin-feature-icon" style="margin-bottom:1rem;">
+                        <x-icon name="innovation" size="28" />
+                    </div>
                     <h3 style="font-size:1.25rem;">Ship Faster</h3>
                     <p style="color:var(--text-muted); margin-top:0.5rem;">Cutting-edge dev stacks</p>
                 </div>
-                <div class="bento-item reveal-up" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(79, 70, 229, 0.1)); border-color: rgba(236,72,153,0.3);">
-                    <i class="fa fa-gem" style="font-size:3rem; color:var(--accent); margin-bottom:1rem;"></i>
+                <div class="bento-item reveal-up" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(79, 70, 229, 0.1)); border-color: rgba(236,72,153,0.3); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                    <div class="cin-feature-icon" style="margin-bottom:1rem;">
+                        <x-icon name="precision" size="28" />
+                    </div>
                     <h3 style="font-size:1.25rem;">Premium Quality</h3>
                     <p style="color:var(--text-muted); margin-top:0.5rem;">Pixel-perfect attention to detail in every project.</p>
                 </div>
@@ -68,8 +72,8 @@
                 <div class="grid-cards">
                     @foreach($services as $index => $service)
                         <div class="glass-card reveal-up" style="transition-delay: {{ $index * 0.1 }}s;">
-                            <div class="card-icon-wrap">
-                                <i class="fa {{ $service->icon }}"></i>
+                            <div class="cin-feature-icon" style="margin-bottom:1.25rem;">
+                                <x-icon :name="$service->slug" size="26" />
                             </div>
                             <h3>{{ $service->title }}</h3>
                             <p>{{ $service->short_description }}</p>

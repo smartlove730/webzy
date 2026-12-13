@@ -1,0 +1,14 @@
+{
+  "stage": {
+    "nodeBottom": 709.4768676757812,
+    "captionTop": 709,
+    "overflow": false
+  },
+  "chatRequestsBeforeClick": 0,
+  "chatRequests": 1,
+  "chatFallback": "Chat is unavailable. Please use our contact form.",
+  "focusTrapped": true,
+  "focusRestored": true,
+  "footerOverflow": false,
+  "errors": []
+}

@@ -5,26 +5,29 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/WebzyFavicon.png">
+     <!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/616ed34af7c0440a591efc84/1ficein0j';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
     @php
         $settings = \App\Models\Setting::pluck('value', 'key')->toArray();
         $theme = \App\Models\ThemeSetting::first();
         $primary = $theme->primary_color ?? '#4F46E5';
         $secondary = $theme->secondary_color ?? '#06B6D4';
     @endphp
-    <title>@yield('meta_title', $settings['default_meta_title'] ?? config('app.name'))</title>
-    <meta name="description" content="@yield('meta_description', $settings['default_meta_description'] ?? config('app.name').' – Premium Web Development Services')">
-    <meta name="keywords" content="@yield('meta_keywords', $settings['default_meta_keywords'] ?? 'web development, digital agency, web design')">
-
-    {{-- Open Graph / Social Meta Tags --}}
-    <meta property="og:title" content="@yield('meta_title', $settings['default_meta_title'] ?? config('app.name'))">
-    <meta property="og:description" content="@yield('meta_description', $settings['default_meta_description'] ?? config('app.name').' – Premium Web Development Services')">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="@yield('meta_image', isset($theme) && $theme->logo_path ? asset('storage/'.$theme->logo_path) : '')">
-    <meta property="og:type" content="@yield('meta_type', 'website')">
-
-    {{-- Canonical --}}
-    <link rel="canonical" href="@yield('canonical', url()->current())" />
-    <link rel="icon" type="image/png" href="{{ $theme && $theme->favicon_path ? asset('storage/'.$theme->favicon_path) : asset('favicon.ico') }}">
+    @include('front.partials.seo')
+    <meta name="theme-color" content="#050505">
+    <link rel="icon" type="image/png" href="{{ $theme && $theme->favicon_path ? asset('storage/'.$theme->favicon_path) : asset('WebzyFavicon.png') }}">
 
     <!-- Font Awesome Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">

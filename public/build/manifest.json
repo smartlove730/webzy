@@ -1,18 +1,51 @@
 {
+  "_ScrollTrigger-CezCZ8EY.js": {
+    "file": "assets/ScrollTrigger-CezCZ8EY.js",
+    "name": "ScrollTrigger"
+  },
+  "_gsap-SFc2wnMY.js": {
+    "file": "assets/gsap-SFc2wnMY.js",
+    "name": "gsap"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CEGR-BmY.css",
+    "file": "assets/app-DYay0Vkl.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/cinematic.css": {
-    "file": "assets/cinematic-DNEQWGEN.css",
+    "file": "assets/cinematic-D8j__09s.css",
     "src": "resources/css/cinematic.css",
     "isEntry": true
   },
+  "resources/css/home-story.css": {
+    "file": "assets/home-story-BVYJLi8Y.css",
+    "src": "resources/css/home-story.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-D30ytB7q.js",
+    "file": "assets/app-Bxw5qYGe.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
+  },
+  "resources/js/cinematic-pages.js": {
+    "file": "assets/cinematic-pages-D-QktFeO.js",
+    "name": "cinematic-pages",
+    "src": "resources/js/cinematic-pages.js",
+    "isEntry": true,
+    "imports": [
+      "_gsap-SFc2wnMY.js",
+      "_ScrollTrigger-CezCZ8EY.js"
+    ]
+  },
+  "resources/js/home-story.js": {
+    "file": "assets/home-story-CthooOuY.js",
+    "name": "home-story",
+    "src": "resources/js/home-story.js",
+    "isEntry": true,
+    "imports": [
+      "_gsap-SFc2wnMY.js",
+      "_ScrollTrigger-CezCZ8EY.js"
+    ]
   }
 }

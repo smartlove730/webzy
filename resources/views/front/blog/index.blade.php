@@ -1,8 +1,5 @@
 @extends('front.layouts.cinematic')
 
-@section('meta_title', optional($page)->meta_title ?? 'Blog')
-@section('meta_description', optional($page)->meta_description ?? '')
-@section('meta_keywords', optional($page)->meta_keywords ?? '')
 
 @section('content')
 
@@ -10,7 +7,7 @@
     <section class="cin-page-hero">
         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
             <span class="cin-section-label">Insights & Stories</span>
-            <h1 class="cin-page-hero__title text-gradient">{{ optional($page)->title ?? 'Our Blog' }}</h1>
+            <h1 class="cin-page-hero__title text-gradient">Web Development & SEO Insights</h1>
             <p class="cin-page-hero__desc">
                 @if(optional($page)->content)
                     {!! strip_tags($page->content) !!}
@@ -37,12 +34,12 @@
                     @foreach($posts as $post)
                         <article class="cin-blog-card cin-reveal">
                             @if($post->featured_image)
-                                <img src="{{ asset('storage/'.$post->featured_image) }}"
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/'.$post->featured_image) }}"
                                     alt="{{ $post->title }}"
                                     class="cin-blog-card__img">
                             @else
                                 <div style="height:240px;background:linear-gradient(135deg,rgba(79,70,229,0.12),rgba(6,182,212,0.08));display:flex;align-items:center;justify-content:center;">
-                                    <span style="font-size:3rem;opacity:0.2;">✎</span>
+                                    <span style="opacity:0.35;color:var(--secondary);"><x-icon name="article" size="44" /></span>
                                 </div>
                             @endif
                             <div class="cin-blog-card__body">
@@ -105,7 +102,9 @@
 
                     {{-- Newsletter CTA --}}
                     <div class="cin-glass-panel cin-reveal" style="text-align:center;">
-                        <div style="font-size:2rem;margin-bottom:1rem;">📮</div>
+                        <div class="cin-feature-icon" style="margin:0 auto 1.25rem;">
+                            <x-icon name="newsletter" size="24" />
+                        </div>
                         <h4>Stay Updated</h4>
                         <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
                             Get the latest insights delivered to your inbox.

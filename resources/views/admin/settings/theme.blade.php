@@ -21,8 +21,8 @@
                 <div>
                     <label for="logo" class="block text-sm font-medium text-gray-700">Logo</label>
                     @if(!empty($theme->logo_path))
-                        <div class="mb-2">
-                            <img src="{{ asset('storage/'.$theme->logo_path) }}" alt="Logo" class="h-12">
+                        <div class="mb-2 p-2.5 bg-gray-900 rounded-md inline-block">
+                            <img src="{{ asset('storage/'.$theme->logo_path) }}" alt="Logo" class="h-9 w-auto object-contain">
                         </div>
                     @endif
                     <input type="file" name="logo" id="logo"

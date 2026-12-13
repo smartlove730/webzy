@@ -48,14 +48,7 @@ class ServiceController extends Controller
 
         // Handle image upload if present
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/services');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['image'] = 'storage/services/' . $fileName;
+            $data['image'] = $request->file('image')->store('services', 'public');
         }
 
         Service::create($data);
@@ -90,14 +83,7 @@ class ServiceController extends Controller
         }
         // Handle image upload
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/services');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['image'] = 'storage/services/' . $fileName;
+            $data['image'] = $request->file('image')->store('services', 'public');
         }
         $service->update($data);
         return redirect()->route('admin.services.index')->with('success', 'Service updated successfully.');

@@ -9,6 +9,13 @@ class BlogPost extends Model
 {
     use HasFactory;
 
+    public function scopePublished($query)
+    {
+        return $query->where('is_published', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
     protected $fillable = [
         'category_id',
         'author_id',

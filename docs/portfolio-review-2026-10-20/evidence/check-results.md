@@ -1,0 +1,15 @@
+# Verification results — 20 October 2026
+
+- PHPUnit: **17 tests, 102 assertions, all passed**. Forced SQLite `:memory:` database. Includes metadata, single H1, canonical, production draft protection, approved publication with synthetic test evidence, sitemap/listing synchronization, unavailable/inactive routes, original-record preservation, demo/concept labels, CMS URL validation and responsive WebP processing. Synthetic approval data exists only in tests and is not client evidence.
+- PHP syntax checks: all 9 changed/new application PHP files passed.
+- `php artisan view:cache`: passed in isolated copy.
+- `npm run build`: passed. Existing non-blocking warning: Three.js chunk about 503.5 KB exceeds Vite's 500 KB warning threshold; existing empty app chunk also reported. No dependency upgrade was performed.
+- Browser: Chromium at **320, 390, 1440 px**, portfolio index, Postzy detail and draft case study; all 9 page/viewport checks HTTP 200. Final checks report **no horizontal overflow, no broken displayed images, no uncaught page JavaScript errors**. Desktop and mobile screenshots inspected. Fixed shared footer input/grid overflow and oversized header logo on small screens. Third-party Tawk chat was blocked during the local visual test to avoid an external chat session; it was not modified in application code.
+- Local internal links: **16/16 HTTP 200**, including all 12 project detail pages, portfolio, home, contact and the specific website-development service.
+- Portfolio external links: **11/12 final HTTP 200**; Arco Studio's RIOT Architecture URL failed DNS resolution. Redirects followed. Success establishes reachability, not client identity or Webzy authorship.
+- Original portfolio image files: **12/12 exist**, 1376 × 768. Presentation composites reviewed; none has documented screenshot provenance/approval. They are retained in storage but not represented as verified screenshots in the draft.
+- Image pipeline: synthetic fixture confirms approved-source requirement, real WebP files, aspect-ratio preservation and no upscaling. Actual case-study screenshot loading/visual quality must be checked after approved source files are supplied. No claim is made that client screenshot approval is complete.
+- Local draft HTML: exact `Postzy Website Development Case Study | Webzy` title, one descriptive H1, unique description and self canonical; **intentional** noindex in meta/header. Draft excluded from sitemap and published case-study links. Approved publication behavior (indexable HTTP 200 and listing/sitemap links) tested with synthetic fixtures only.
+- Existing live case-study URL: HTTP 200 and no observed noindex directive; self canonical correct; old CMS title does **not** match the requested format. Old content remains live because deployment is not authorized by `prompt.md`.
+- Production data: audited in a read-only transaction; no content records created, updated or deleted. All migrations, imports and tests ran against local SQLite.
+- Search Console: corrected version unpublished; no indexing request made. Manual post-publication steps are in `portfolio-review.md`.

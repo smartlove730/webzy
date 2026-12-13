@@ -23,7 +23,7 @@ class BlogController extends Controller
     public function index(Request $request): View
     {
         // Build query for published posts
-        $query = BlogPost::where('is_published', true);
+        $query = BlogPost::published();
         // Filter by category if provided
         $categorySlug = $request->query('category');
         if ($categorySlug) {
@@ -57,12 +57,12 @@ class BlogController extends Controller
     public function show(string $slug): View
     {
         $post = BlogPost::where('slug', $slug)
-            ->where('is_published', true)
+            ->published()
             ->firstOrFail();
         // Fetch related posts from same category
         $related = BlogPost::where('category_id', $post->category_id)
             ->where('id', '!=', $post->id)
-            ->where('is_published', true)
+            ->published()
             ->latest('published_at')
             ->limit(3)
             ->get();

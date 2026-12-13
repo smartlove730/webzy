@@ -51,7 +51,7 @@
                     <label for="featured_image" class="block text-sm font-medium text-gray-700">Featured Image</label>
                     @if($post->featured_image)
                         <div class="mb-2">
-                            <img src="{{ asset($post->featured_image) }}" alt="Featured Image" class="h-16 w-16 object-cover rounded">
+                            <img src="{{ asset('storage/'.$post->featured_image) }}" alt="Featured Image" class="h-16 w-16 object-cover rounded">
                         </div>
                     @endif
                     <input type="file" name="featured_image" id="featured_image"

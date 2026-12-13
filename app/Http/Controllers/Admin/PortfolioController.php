@@ -48,14 +48,7 @@ class PortfolioController extends Controller
             $data['slug'] = Str::slug($data['title']);
         }
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/portfolio');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['image'] = 'storage/portfolio/' . $fileName;
+            $data['image'] = $request->file('image')->store('portfolio', 'public');
         }
         Portfolio::create($data);
         return redirect()->route('admin.portfolio.index')->with('success', 'Portfolio item created successfully.');
@@ -89,14 +82,7 @@ class PortfolioController extends Controller
             $data['slug'] = Str::slug($data['title']);
         }
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/portfolio');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['image'] = 'storage/portfolio/' . $fileName;
+            $data['image'] = $request->file('image')->store('portfolio', 'public');
         }
         $portfolio->update($data);
         return redirect()->route('admin.portfolio.index')->with('success', 'Portfolio item updated successfully.');

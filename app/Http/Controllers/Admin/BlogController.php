@@ -43,7 +43,7 @@ class BlogController extends Controller
     public function create(): View
     {
         $post = new BlogPost();
-        $categories = BlogCategory::orderBy('name')->get();
+        $categories = BlogCategory::orderBy('title')->get();
         $tags = BlogTag::orderBy('name')->get();
         return view('admin.blogs.create', compact('post', 'categories', 'tags'));
     }
@@ -70,14 +70,7 @@ class BlogController extends Controller
         }
         // Handle featured image
         if ($request->hasFile('featured_image')) {
-            $file = $request->file('featured_image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/blogs');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['featured_image'] = 'storage/blogs/' . $fileName;
+            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
         }
         $data['author_id'] = auth()->id();
         // Determine publication date/time
@@ -101,7 +94,7 @@ class BlogController extends Controller
     public function edit(int $id): View
     {
         $post = BlogPost::with('tags')->findOrFail($id);
-        $categories = BlogCategory::orderBy('name')->get();
+        $categories = BlogCategory::orderBy('title')->get();
         $tags = BlogTag::orderBy('name')->get();
         return view('admin.blogs.edit', compact('post', 'categories', 'tags'));
     }
@@ -128,14 +121,7 @@ class BlogController extends Controller
             $data['slug'] = Str::slug($data['title']);
         }
         if ($request->hasFile('featured_image')) {
-            $file = $request->file('featured_image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $destinationPath = public_path('storage/blogs');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $data['featured_image'] = 'storage/blogs/' . $fileName;
+            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
         }
         // Publication toggle
         if (!isset($data['is_published']) || !$data['is_published']) {

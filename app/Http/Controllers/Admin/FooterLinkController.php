@@ -14,6 +14,7 @@ use App\Models\FooterSection;
  * pages, external URLs or files and can be ordered within their section.
  */
 class FooterLinkController extends Controller
+{
     /**
      * Display a listing of all footer links.
      */
@@ -22,7 +23,6 @@ class FooterLinkController extends Controller
         $links = FooterLink::with('section')->orderBy('footer_section_id')->orderBy('order')->paginate(30);
         return view('admin.footer_links.index', compact('links'));
     }
-{
     public function create(): View
     {
         // Create a new footer link; pass available sections for dropdown

@@ -1,0 +1,22 @@
+{
+  "app/Console/Commands/PreparePortfolioImages.php": null,
+  "app/Http/Controllers/Admin/PortfolioController.php": "27a44af319460031c931a36174a493c34e1feecc85d0172181b27d9e97dc85fe",
+  "app/Http/Controllers/Front/PortfolioController.php": "99bc83b78afad67815202b8b1c0e1eff81ac3b037658fb50cc686ad58eb4a092",
+  "app/Http/Controllers/Front/SitemapController.php": "58c0743b2d57738dd59fa2031cc4adcb80d1c2511f9b6c2fb754259e50524d3e",
+  "app/Models/Portfolio.php": "288e5d4a19d587050b8c184db552bbea3fa3f87790a6f129a08d01aa1bd45baa",
+  "app/Support/PortfolioContent.php": null,
+  "app/Support/Seo.php": "6cfdf5c305937ffdd7861410086e07e01913a1c44102a5fe0245614d72265ce5",
+  "config/portfolio.php": null,
+  "database/seeders/PortfolioSeeder.php": "fcbc33c44faddaaccfd768a19b02de9a00f4ef8f6269d877c4d3cac8b74f3024",
+  "phpunit.xml": "b7335b6b54b7357917d2d6719028ff8496cdae8c87e05555fc0c5250dc0908c1",
+  "public/build/assets/app-DAuSTPXG.css": null,
+  "public/build/manifest.json": "953d0f251d63f71bdb3622275d256c3d9b430e1d38b4473a7ca09bf89908d5ad",
+  "resources/css/app.css": "aef44950343997d8733cc31b83445715a8b5eca506e74f24e7a5938afe2a5e4e",
+  "resources/views/admin/portfolio/create.blade.php": "5643bf4719ca5b5d080eb0111add0f9cb9cbe1ef78abd8df93b95043367daf5f",
+  "resources/views/admin/portfolio/edit.blade.php": "8b2b9f76134608e8c91ac3e98e74074e0f1efc794a314c3e8ec5f083a858fc37",
+  "resources/views/front/portfolio/case-study.blade.php": "8818cd678680d28fbc20b81184a1e7ed293e2935dfe5503687738769ff7afb17",
+  "resources/views/front/portfolio/index.blade.php": "3ebe6debc2f831fbb93608bd37239523c91b38f040aaabbeedc31203a22430e9",
+  "resources/views/front/portfolio/show.blade.php": "66303f134a3769399bac70aae95b3958cf4910fdc24c41296d5eede3d9556962",
+  "tests/Feature/ExampleTest.php": "aaa4a192fb4aa96d4e81eda06a29968da3d9a73b71026b87a67297e66dd985b8",
+  "tests/Feature/PortfolioCaseStudyTest.php": null
+}

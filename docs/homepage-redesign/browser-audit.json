@@ -1,0 +1,851 @@
+{
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 820,
+          "headingRight": 917.734375,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 1100,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 583.671875,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 2200,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 583.671875,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 3300,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 583.671875,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 4400,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 583.671875,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 5500,
+          "overflow": false,
+          "headingWidth": 479.03125,
+          "headingRight": 582.703125,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 7406,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 583.671875,
+          "stageTop": 0,
+          "stageHeight": 1000,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "metrics": {
+        "cls": 0.0006631376214674962,
+        "lcp": 368,
+        "longTasks": 1,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 10274
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 3110
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 28023
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 18495
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 22852
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 3714
+          }
+        ]
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 820,
+          "headingRight": 1111.75,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 1180,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 778.234375,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 2368,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 778.234375,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 3556,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 778.234375,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 4744,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 778.234375,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 5932,
+          "overflow": false,
+          "headingWidth": 499.046875,
+          "headingRight": 797.28125,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 7924,
+          "overflow": false,
+          "headingWidth": 480,
+          "headingRight": 778.234375,
+          "stageTop": 0,
+          "stageHeight": 1080,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "metrics": {
+        "cls": 0.0003533106085694866,
+        "lcp": 340,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 820,
+          "headingRight": 876.546875,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 919,
+          "overflow": false,
+          "headingWidth": 387.46875,
+          "headingRight": 448.90625,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 1763,
+          "overflow": false,
+          "headingWidth": 387.46875,
+          "headingRight": 448.90625,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 2608,
+          "overflow": false,
+          "headingWidth": 387.46875,
+          "headingRight": 448.90625,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 3453,
+          "overflow": false,
+          "headingWidth": 387.46875,
+          "headingRight": 448.90625,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 4298,
+          "overflow": false,
+          "headingWidth": 340.671875,
+          "headingRight": 402.109375,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 5901,
+          "overflow": false,
+          "headingWidth": 387.46875,
+          "headingRight": 448.90625,
+          "stageTop": 0,
+          "stageHeight": 768,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "metrics": {
+        "cls": 0.000244014838244766,
+        "lcp": 320,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 679.515625,
+          "headingRight": 721.921875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 1124,
+          "overflow": false,
+          "headingWidth": 290.609375,
+          "headingRight": 336.6875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 2250,
+          "overflow": false,
+          "headingWidth": 290.609375,
+          "headingRight": 336.6875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 3377,
+          "overflow": false,
+          "headingWidth": 290.609375,
+          "headingRight": 336.6875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 4503,
+          "overflow": false,
+          "headingWidth": 290.609375,
+          "headingRight": 336.6875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 5630,
+          "overflow": false,
+          "headingWidth": 299.421875,
+          "headingRight": 345.5,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 7051,
+          "overflow": false,
+          "headingWidth": 290.609375,
+          "headingRight": 336.6875,
+          "stageTop": 0,
+          "stageHeight": 1024,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "menuOpen": true,
+      "menuClosed": true,
+      "metrics": {
+        "cls": 0.0003141358999225,
+        "lcp": 288,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 343.015625,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 1055,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 1983,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 2911,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 3840,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 4768,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 6562,
+          "overflow": false,
+          "headingWidth": 340,
+          "headingRight": 365,
+          "stageTop": 0,
+          "stageHeight": 844,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "menuOpen": true,
+      "menuClosed": true,
+      "metrics": {
+        "cls": 0.0005032412273824683,
+        "lcp": 264,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 282.453125,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 999,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 1924,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 2849,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 3774,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 4699,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 6423,
+          "overflow": false,
+          "headingWidth": 280,
+          "headingRight": 300,
+          "stageTop": 0,
+          "stageHeight": 740,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "menuOpen": true,
+      "menuClosed": true,
+      "metrics": {
+        "cls": 0.0007978335506642623,
+        "lcp": 244,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "samples": [
+        {
+          "id": "beginning",
+          "scrollY": 0,
+          "overflow": false,
+          "headingWidth": 746.59375,
+          "headingRight": 793.375,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "AN IDEA, WAITING TO HAPPEN"
+        },
+        {
+          "id": "idea",
+          "scrollY": 783,
+          "overflow": false,
+          "headingWidth": 319.375,
+          "headingRight": 370,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "POSSIBILITY BECOMES A PLAN"
+        },
+        {
+          "id": "design",
+          "scrollY": 1583,
+          "overflow": false,
+          "headingWidth": 319.375,
+          "headingRight": 370,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "THE EXPERIENCE TAKES SHAPE"
+        },
+        {
+          "id": "development",
+          "scrollY": 2383,
+          "overflow": false,
+          "headingWidth": 319.375,
+          "headingRight": 370,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "EVERY LAYER HAS A PURPOSE"
+        },
+        {
+          "id": "growth",
+          "scrollY": 3208,
+          "overflow": false,
+          "headingWidth": 319.375,
+          "headingRight": 370,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "A CONNECTED DIGITAL ECOSYSTEM"
+        },
+        {
+          "id": "work",
+          "scrollY": 4057,
+          "overflow": false,
+          "headingWidth": 299.421875,
+          "headingRight": 350.046875,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "IDEAS OUT IN THE WORLD"
+        },
+        {
+          "id": "reality",
+          "scrollY": 5528,
+          "overflow": false,
+          "headingWidth": 319.375,
+          "headingRight": 370,
+          "stageTop": 0,
+          "stageHeight": 390,
+          "state": "FROM AN IDEA TO A DIGITAL REALITY"
+        }
+      ],
+      "reverseStable": true,
+      "overflow": false,
+      "blankStage": false,
+      "menuOpen": true,
+      "menuClosed": true,
+      "metrics": {
+        "cls": 0.0009091050026305651,
+        "lcp": 292,
+        "longTasks": 0,
+        "resources": [
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-DOIhAv5n.css",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/home-story-CthooOuY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/gsap-SFc2wnMY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/build/assets/ScrollTrigger-CezCZ8EY.js",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/webzy-logo.webp",
+            "bytes": 0
+          },
+          {
+            "name": "https://webzy.co.in/images/homepage/favicon.png",
+            "bytes": 0
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "links": [
+    {
+      "url": "https://webzy.co.in/contact-us",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/about-us",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/uiux-design",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/seo-digital-marketing",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/wapzy",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/invgen",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/portfolio",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/custom-website-development",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/ecommerce-solutions",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/mobile-app-development",
+      "status": 200
+    },
+    {
+      "url": "https://webzy.co.in/services/content-management-systems",
+      "status": 200
+    }
+  ],
+  "resized": {
+    "overflow": false,
+    "spacers": 0,
+    "bodyOverflow": ""
+  },
+  "triggerCount": 13,
+  "reduced": {
+    "headings": 7,
+    "transforms": "",
+    "overflow": false
+  },
+  "nojs": {
+    "h1": "From an idea\nto a digital\nreality.",
+    "chapters": 7,
+    "links": 17,
+    "overflow": false
+  }
+}

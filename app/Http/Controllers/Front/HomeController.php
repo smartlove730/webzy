@@ -18,6 +18,14 @@ use App\Models\BlogPost;
  */
 class HomeController extends Controller
 {
+    public function cinematic(): View
+    {
+        $page = Page::where('slug', 'home')->first();
+        $services = Service::where('status', true)->orderBy('id')->get();
+
+        return view('front.cinematic', compact('page', 'services'));
+    }
+
     /**
      * Display the home page.
      */

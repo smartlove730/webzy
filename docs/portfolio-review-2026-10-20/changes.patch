@@ -1,0 +1,1079 @@
+diff --git a/app/Console/Commands/PreparePortfolioImages.php b/app/Console/Commands/PreparePortfolioImages.php
+new file mode 100644
+--- /dev/null
++++ b/app/Console/Commands/PreparePortfolioImages.php
+@@ -0,0 +1,58 @@
++<?php
++
++namespace App\Console\Commands;
++
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\Storage;
++use Intervention\Image\Facades\Image;
++
++class PreparePortfolioImages extends Command
++{
++    protected $signature = 'portfolio:prepare-images {slug}';
++    protected $description = 'Prepare responsive WebP derivatives of approved case-study screenshots locally';
++
++    public function handle(): int
++    {
++        if (!app()->environment(['local', 'testing'])) {
++            $this->error('Prepare images in a local review workspace, then deploy the reviewed files.');
++            return self::FAILURE;
++        }
++        $study = config('portfolio.case_studies.'.$this->argument('slug'));
++        if (empty($study['screenshots'])) {
++            $this->error('No approved screenshots are configured.');
++            return self::FAILURE;
++        }
++        $disk = Storage::disk('public');
++        $images = [];
++        // Validate all inputs before writing any derivatives.
++        foreach ($study['screenshots'] as $screenshot) {
++            $source = $screenshot['source'] ?? '';
++            if (empty($screenshot['approval_reference']) || empty($screenshot['alt'])
++                || !preg_match('~^portfolio/[a-zA-Z0-9/_-]+\.(png|jpe?g|webp)$~D', $source)
++                || !$disk->exists($source)) {
++                $this->error('Each screenshot needs a local source, descriptive alt text and approval reference.');
++                return self::FAILURE;
++            }
++            $images[] = [$screenshot, Image::make($disk->path($source))];
++        }
++        $manifest = [];
++        foreach ($images as [$screenshot, $original]) {
++            $widths = array_unique([min(480, $original->width()), min(900, $original->width()), min(1376, $original->width())]);
++            $screenshot['width'] = $original->width();
++            $screenshot['height'] = $original->height();
++            $screenshot['variants'] = [];
++            $hash = substr(hash_file('sha256', $disk->path($screenshot['source'])), 0, 16);
++            foreach ($widths as $width) {
++                $image = clone $original;
++                $image->resize($width, null, fn ($constraint) => $constraint->aspectRatio());
++                $path = 'portfolio/case-studies/'.$hash.'-'.$width.'.webp';
++                $disk->put($path, (string) $image->encode('webp', 82));
++                $screenshot['variants'][$width] = $path;
++            }
++            $manifest[] = $screenshot;
++        }
++        $this->line(json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
++        $this->info('Copy these screenshot entries into config/portfolio.php after reviewing the derivatives.');
++        return self::SUCCESS;
++    }
++}
+diff --git a/app/Http/Controllers/Admin/PortfolioController.php b/app/Http/Controllers/Admin/PortfolioController.php
+--- a/app/Http/Controllers/Admin/PortfolioController.php
++++ b/app/Http/Controllers/Admin/PortfolioController.php
+@@ -36,6 +36,7 @@
+             'category' => 'nullable|string|max:255',
+             'project_date' => 'nullable|date',
+             'location' => 'nullable|string|max:255',
++            'website_url' => 'nullable|url:http,https|max:2048',
+             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+             'short_description' => 'nullable|string',
+             'description' => 'nullable|string',
+@@ -45,8 +46,9 @@
+             'status' => 'nullable|boolean',
+         ]);
+         if (empty($data['slug'])) {
+-            $data['slug'] = Str::slug($data['title']);
++            $data['slug'] = isset($portfolio) ? $portfolio->slug : Str::slug($data['title']);
+         }
++        $data['status'] = $request->boolean('status');
+         if ($request->hasFile('image')) {
+             $data['image'] = $request->file('image')->store('portfolio', 'public');
+         }
+@@ -70,6 +72,7 @@
+             'category' => 'nullable|string|max:255',
+             'project_date' => 'nullable|date',
+             'location' => 'nullable|string|max:255',
++            'website_url' => 'nullable|url:http,https|max:2048',
+             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+             'short_description' => 'nullable|string',
+             'description' => 'nullable|string',
+@@ -79,8 +82,9 @@
+             'status' => 'nullable|boolean',
+         ]);
+         if (empty($data['slug'])) {
+-            $data['slug'] = Str::slug($data['title']);
++            $data['slug'] = isset($portfolio) ? $portfolio->slug : Str::slug($data['title']);
+         }
++        $data['status'] = $request->boolean('status');
+         if ($request->hasFile('image')) {
+             $data['image'] = $request->file('image')->store('portfolio', 'public');
+         }
+diff --git a/app/Http/Controllers/Front/PortfolioController.php b/app/Http/Controllers/Front/PortfolioController.php
+--- a/app/Http/Controllers/Front/PortfolioController.php
++++ b/app/Http/Controllers/Front/PortfolioController.php
+@@ -6,6 +6,9 @@
+ use Illuminate\View\View;
+ use App\Models\Portfolio;
+ use App\Models\Page;
++use App\Support\PortfolioContent;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Response;
+ 
+ /**
+  * Controller responsible for listing and showing portfolio projects. Each
+@@ -19,6 +22,7 @@
+     public function index(): View
+     {
+         $projects = Portfolio::where('status', true)->orderBy('project_date', 'desc')->paginate(12);
++        $projects->through(fn ($project) => PortfolioContent::present($project));
+         $page = Page::where('slug', 'portfolio')->first();
+         return view('front.portfolio.index', compact('projects', 'page'));
+     }
+@@ -29,61 +33,26 @@
+     public function show(string $slug): View
+     {
+         $project = Portfolio::where('status', true)->where('slug', $slug)->firstOrFail();
++        $project = PortfolioContent::present($project);
+         return view('front.portfolio.show', compact('project'));
+     }
+ 
+-    /**
+-     * Case-study data for each portfolio slug. Returns technologies, features,
+-     * and the role description used by the case-study Blade template. Only
+-     * slugs listed here have a published case study.
+-     */
+-    private static function caseStudyData(): array
+-    {
+-        return [
+-            'postzy-modern-blog-news-platform' => [
+-                'technologies' => [
+-                    'Laravel 10',
+-                    'PHP 8.1',
+-                    'MySQL',
+-                    'Blade Templates',
+-                    'Vite',
+-                    'CSS3 / Cinematic UI',
+-                    'JavaScript',
+-                    'SEO Tooling',
+-                ],
+-                'features' => [
+-                    'Multi-category article management with rich-text editor',
+-                    'Automated SEO meta-tag generation for every post',
+-                    'Dark-mode cinematic front-end design',
+-                    'Social sharing integrations',
+-                    'Responsive layout for mobile, tablet, and desktop',
+-                    'XML sitemap and robots.txt configuration',
+-                    'Admin CMS for content management',
+-                    'Newsletter subscription system',
+-                ],
+-                'role' => 'Webzy designed and developed Postzy end-to-end as an in-house product. This included UI/UX design, full-stack Laravel development, CMS implementation, SEO setup, and deployment on a Webzy subdomain.',
+-            ],
+-        ];
+-    }
+-
+-    /**
+-     * Display a detailed case study for a portfolio project.
+-     */
+-    public function caseStudy(string $slug): View
++    /** Display approved content, or a noindex draft in an explicit local preview. */
++    public function caseStudy(string $slug): Response|RedirectResponse
+     {
+         $project = Portfolio::where('status', true)->where('slug', $slug)->firstOrFail();
+-
+-        $data = self::caseStudyData();
+-
+-        if (!isset($data[$slug])) {
+-            // Fall back to the standard portfolio detail page if no case study exists
+-            return view('front.portfolio.show', compact('project'));
++        $caseStudy = PortfolioContent::study($project);
++        abort_unless($caseStudy, 404);
++        $isPreview = !PortfolioContent::canPublish($project);
++        if ($isPreview && !PortfolioContent::previewEnabled()) {
++            // Preserve the existing public URL without serving an unverified case study.
++            return redirect()->route('portfolio.show', $slug, 301);
+         }
+-
+-        $technologies = $data[$slug]['technologies'];
+-        $features = $data[$slug]['features'];
+-        $role = $data[$slug]['role'];
+-
+-        return view('front.portfolio.case-study', compact('project', 'technologies', 'features', 'role'));
++        $project = PortfolioContent::present($project);
++        $response = response()->view('front.portfolio.case-study', compact('project', 'caseStudy', 'isPreview'));
++        if ($isPreview) {
++            $response->header('X-Robots-Tag', 'noindex, nofollow')->header('Cache-Control', 'no-store');
++        }
++        return $response;
+     }
+ }
+diff --git a/app/Http/Controllers/Front/SitemapController.php b/app/Http/Controllers/Front/SitemapController.php
+--- a/app/Http/Controllers/Front/SitemapController.php
++++ b/app/Http/Controllers/Front/SitemapController.php
+@@ -7,6 +7,7 @@
+ use App\Models\Portfolio;
+ use App\Models\Service;
+ use App\Support\Seo;
++use App\Support\PortfolioContent;
+ 
+ class SitemapController extends Controller
+ {
+@@ -21,10 +22,10 @@
+             }
+         }
+ 
+-        // Published case studies (currently: Postzy)
+-        $caseStudySlugs = ['postzy-modern-blog-news-platform'];
+-        foreach (Portfolio::where('status', true)->whereIn('slug', $caseStudySlugs)->get(['slug', 'updated_at']) as $record) {
+-            $urls->push(['loc' => Seo::url('portfolio/'.$record->slug.'/case-study'), 'lastmod' => $record->updated_at?->toAtomString()]);
++        foreach (Portfolio::where('status', true)->whereIn('slug', array_keys(config('portfolio.case_studies', [])))->get() as $record) {
++            if (PortfolioContent::canPublish($record)) {
++                $urls->push(['loc' => Seo::url('portfolio/'.$record->slug.'/case-study'), 'lastmod' => $record->updated_at?->toAtomString()]);
++            }
+         }
+ 
+         return response()->view('sitemap', compact('urls'))
+diff --git a/app/Models/Portfolio.php b/app/Models/Portfolio.php
+--- a/app/Models/Portfolio.php
++++ b/app/Models/Portfolio.php
+@@ -11,6 +11,8 @@
+ 
+     protected $table = 'portfolio';
+ 
++    protected $casts = ['project_date' => 'date', 'status' => 'boolean'];
++
+     protected $fillable = [
+         'title',
+         'slug',
+diff --git a/app/Support/PortfolioContent.php b/app/Support/PortfolioContent.php
+new file mode 100644
+--- /dev/null
++++ b/app/Support/PortfolioContent.php
+@@ -0,0 +1,119 @@
++<?php
++
++namespace App\Support;
++
++use App\Models\Portfolio;
++
++class PortfolioContent
++{
++    public static function classification(Portfolio $project): string
++    {
++        $review = config('portfolio.reviews.'.$project->slug, []);
++        $type = $review['classification'] ?? 'unverified';
++
++        return !empty($review['evidence']) && in_array($type, ['client', 'in-house', 'demo', 'concept'], true)
++            ? $type : 'unverified';
++    }
++
++    public static function label(Portfolio $project): string
++    {
++        return match (self::classification($project)) {
++            'client' => 'Client project',
++            'in-house' => 'In-house product',
++            'demo' => 'Demo project',
++            'concept' => 'Concept project',
++            default => 'Details awaiting verification',
++        };
++    }
++
++    public static function present(Portfolio $record): Portfolio
++    {
++        $project = clone $record;
++        $review = config('portfolio.reviews.'.$project->slug, []);
++        $project->title = $review['title'] ?? $project->title;
++        $project->category = $review['category'] ?? $project->category;
++        if (self::canPublish($record)) {
++            $study = self::study($record);
++            // The approved narrative supersedes old sample copy on the detail page too.
++            $project->client_name = $study['client_name'];
++            $project->short_description = $study['meta_description'];
++            $project->description = '<p>'.e($study['business']).'</p><p>'.e($study['role']).'</p>';
++            $project->meta_title = $project->title.' | Webzy Portfolio';
++            $project->meta_description = $study['meta_description'];
++            $variants = $study['screenshots'][0]['variants'];
++            $project->image = end($variants);
++            $project->website_url = $study['website_url'] ?? null;
++            $project->project_date = null;
++            $project->location = null;
++            return $project;
++        }
++        $classification = self::classification($project);
++        if (in_array($classification, ['client', 'in-house'], true)) {
++            return $project;
++        }
++
++        // Display corrections without overwriting the owner's original records.
++        $project->short_description = $review['summary'] ?? match ($classification) {
++            'demo' => 'A demonstration project, presented as an example rather than a client engagement.',
++            'concept' => 'A concept project, presented as a design exploration rather than a client engagement.',
++            default => 'Project details and Webzy’s involvement are awaiting verification.',
++        };
++        $project->description = '<p>'.e($project->short_description).'</p>';
++        $project->meta_title = $project->title.' | Webzy Portfolio';
++        $project->meta_description = $project->short_description;
++        foreach (['client_name', 'project_date', 'location', 'image', 'website_url'] as $field) {
++            $project->$field = null;
++        }
++
++        return $project;
++    }
++
++    public static function study(Portfolio $project): ?array
++    {
++        return config('portfolio.case_studies.'.$project->slug);
++    }
++
++    public static function canPublish(Portfolio $project): bool
++    {
++        $study = self::study($project);
++        if (!$project->status || !$study || ($study['published'] ?? false) !== true
++            || ($study['facts_verified'] ?? false) !== true
++            || !in_array(self::classification($project), ['client', 'in-house'], true)) {
++            return false;
++        }
++        foreach (['permission_reference', 'evidence_reference', 'client_name', 'heading',
++            'meta_description', 'business', 'requirements', 'role', 'technologies', 'features', 'screenshots'] as $field) {
++            if (empty($study[$field])) {
++                return false;
++            }
++        }
++        foreach ($study['screenshots'] as $image) {
++            if (empty($image['approval_reference']) || empty($image['alt'])
++                || empty($image['variants']) || empty($image['width']) || empty($image['height'])) {
++                return false;
++            }
++            foreach ($image['variants'] as $width => $path) {
++                if (!is_numeric($width) || !self::imagePath($path)) {
++                    return false;
++                }
++            }
++        }
++
++        return true;
++    }
++
++    public static function imagePath(string $path): ?string
++    {
++        if (!preg_match('~^portfolio/[a-zA-Z0-9/_-]+\.webp$~D', $path)) {
++            return null;
++        }
++        $file = public_path('storage/'.$path);
++
++        return is_file($file) ? $file : null;
++    }
++
++    public static function previewEnabled(): bool
++    {
++        return app()->environment(['local', 'testing']) && config('portfolio.preview') === true;
++    }
++}
+diff --git a/app/Support/Seo.php b/app/Support/Seo.php
+--- a/app/Support/Seo.php
++++ b/app/Support/Seo.php
+@@ -32,6 +32,11 @@
+             : config('seo.pages.'.$slug, []);
+         $title = self::text($record?->meta_title ?: ($defaults['title'] ?? (($record?->title ?? 'Webzy').' | Webzy')));
+         $description = self::text($record?->meta_description ?: ($defaults['description'] ?? ($record?->short_description ?: $record?->description ?: $record?->content ?: config('seo.pages.home.description'))));
++        $caseStudy = $route === 'portfolio.case-study' ? ($data['caseStudy'] ?? null) : null;
++        if ($caseStudy) {
++            $title = self::text($caseStudy['client_name']).' Website Development Case Study | Webzy';
++            $description = self::text($caseStudy['meta_description']);
++        }
+         $query = [];
+         $filtered = false;
+         if (in_array($route, ['services', 'portfolio', 'blog'], true)) {
+@@ -61,6 +66,18 @@
+         if ($imagePath && !is_file(public_path('storage/'.$imagePath))) {
+             $imagePath = null;
+         }
++        if ($caseStudy) {
++            $imagePath = null;
++            foreach ($caseStudy['screenshots'] as $screenshot) {
++                if (!empty($screenshot['approval_reference']) && !empty($screenshot['variants'])) {
++                    $candidate = end($screenshot['variants']);
++                    if (PortfolioContent::imagePath($candidate)) {
++                        $imagePath = $candidate;
++                        break;
++                    }
++                }
++            }
++        }
+         $image = $imagePath ? self::url('storage/'.$imagePath) : self::url('WebzyFavicon.png');
+         $description = Str::limit($description, 165, '…');
+         $organization = ['@type' => 'Organization', '@id' => self::url().'#organization', 'name' => 'Webzy', 'url' => self::url(), 'logo' => self::url('WebzyFavicon.png')];
+@@ -88,13 +105,13 @@
+         if ($route === 'services.show' && $record) {
+             $graph[] = ['@type' => 'Service', 'name' => $defaults['heading'] ?? $record->title, 'description' => $description, 'url' => $canonical, 'provider' => ['@id' => $organization['@id']], 'mainEntityOfPage' => ['@id' => $webpage['@id']]];
+         }
+-        if ($route === 'portfolio.case-study' && $record) {
++        if ($route === 'portfolio.case-study' && $record && !($data['isPreview'] ?? false)) {
+             $creativeWork = ['@type' => 'CreativeWork', 'name' => $record->title, 'description' => $description, 'url' => $canonical, 'creator' => ['@id' => $organization['@id']], 'mainEntityOfPage' => ['@id' => $webpage['@id']]];
+             if ($record->project_date) $creativeWork['dateCreated'] = $record->project_date;
+             if ($record->updated_at) $creativeWork['dateModified'] = $record->updated_at->toAtomString();
+             if ($imagePath) $creativeWork['image'] = [$image];
+             $graph[] = $creativeWork;
+         }
+-        return compact('title', 'description', 'canonical', 'image', 'graph') + ['type' => $route === 'blog.show' ? 'article' : 'website', 'robots' => $filtered ? 'noindex, follow' : 'index, follow, max-image-preview:large'];
++        return compact('title', 'description', 'canonical', 'image', 'graph') + ['type' => $route === 'blog.show' ? 'article' : 'website', 'robots' => ($data['isPreview'] ?? false) ? 'noindex, nofollow' : ($filtered ? 'noindex, follow' : 'index, follow, max-image-preview:large')];
+     }
+ }
+diff --git a/config/portfolio.php b/config/portfolio.php
+new file mode 100644
+--- /dev/null
++++ b/config/portfolio.php
+@@ -0,0 +1,57 @@
++<?php
++
++return [
++    // Preview is restricted to local/testing environments by PortfolioContent.
++    'preview' => env('PORTFOLIO_PREVIEW', false),
++
++    // Classification requires evidence. A mismatched URL is not proof of a demo.
++    // Original database content remains available to the owner in the CMS.
++    'reviews' => [
++        'postzy-modern-blog-news-platform' => [
++            'classification' => 'unverified',
++            'title' => 'Postzy – Social Publishing Platform',
++            'category' => 'Social Publishing',
++            'summary' => 'Postzy provides tools for planning and scheduling social content. Webzy’s project scope is awaiting verification.',
++            'evidence' => 'docs/portfolio-audit.md#postzy-evidence',
++        ],
++        'luxehomes-luxury-real-estate-marketplace' => ['classification' => 'unverified'],
++        'dataflow-saas-analytics-dashboard' => ['classification' => 'unverified'],
++        'craftbrew-premium-craft-brewery-store' => ['classification' => 'unverified'],
++        'mediflow-healthcare-appointment-platform' => ['classification' => 'unverified'],
++        'learnly-online-education-platform' => ['classification' => 'unverified'],
++        'swiftship-logistics-fleet-management' => ['classification' => 'unverified'],
++        'arco-studio-architecture-portfolio-website' => ['classification' => 'unverified'],
++        'nexafinance-personal-finance-app' => ['classification' => 'unverified'],
++        'petpaw-pet-care-e-commerce-services' => ['classification' => 'unverified'],
++        'solarhive-clean-energy-solutions' => ['classification' => 'unverified'],
++        'travelverse-luxury-travel-booking-platform' => ['classification' => 'unverified'],
++    ],
++
++    'case_studies' => [
++        // Keep the existing public slug, even though the product has evolved.
++        'postzy-modern-blog-news-platform' => [
++            'published' => false,
++            'facts_verified' => false,
++            'permission_reference' => null,
++            'evidence_reference' => 'docs/portfolio-audit.md#postzy-evidence',
++            'client_name' => 'Postzy',
++            'heading' => 'Postzy Social Publishing Platform: Website Development Case Study',
++            'meta_description' => 'Explore Postzy’s social publishing platform, its Laravel application and content scheduling tools in this Webzy website development case study.',
++            'business' => 'Postzy’s public website presents a social publishing platform for teams managing Facebook and Instagram content.',
++            'website_url' => 'https://postzy.webzy.co.in/',
++            'requirements' => [],
++            'role' => null,
++            'technologies' => ['Laravel 12', 'PHP (Composer requirement: 8.2 or newer)', 'Blade templates'],
++            'features' => [
++                'Content calendar routes for creating, updating and deleting scheduled content.',
++                'CSV content import with a route for downloading import errors.',
++                'A media library with upload and deletion routes.',
++                'Facebook account connection and page synchronisation routes.',
++            ],
++            'outcomes' => [],
++            // Only real, approved images belong here. See docs/portfolio-review.md.
++            'screenshots' => [],
++            'service_slug' => 'custom-website-development',
++        ],
++    ],
++];
+diff --git a/database/seeders/PortfolioSeeder.php b/database/seeders/PortfolioSeeder.php
+--- a/database/seeders/PortfolioSeeder.php
++++ b/database/seeders/PortfolioSeeder.php
+@@ -10,6 +10,10 @@
+ {
+     public function run(): void
+     {
++        if (!app()->environment(['local', 'testing'])) {
++            return; // Sample content must never overwrite production portfolio records.
++        }
++
+         $projects = [
+             [
+                 'title'             => 'Postzy – Modern Blog & News Platform',
+@@ -195,7 +199,7 @@
+ 
+         foreach ($projects as $project) {
+             $project['slug'] = Str::slug($project['title']);
+-            Portfolio::updateOrCreate(
++            Portfolio::firstOrCreate(
+                 ['slug' => $project['slug']],
+                 $project
+             );
+diff --git a/phpunit.xml b/phpunit.xml
+--- a/phpunit.xml
++++ b/phpunit.xml
+@@ -21,8 +21,8 @@
+         <env name="APP_ENV" value="testing"/>
+         <env name="BCRYPT_ROUNDS" value="4"/>
+         <env name="CACHE_DRIVER" value="array"/>
+-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
+-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
++        <env name="DB_CONNECTION" value="sqlite" force="true"/>
++        <env name="DB_DATABASE" value=":memory:" force="true"/>
+         <env name="MAIL_MAILER" value="array"/>
+         <env name="PULSE_ENABLED" value="false"/>
+         <env name="QUEUE_CONNECTION" value="sync"/>
+diff --git a/public/build/assets/app-DAuSTPXG.css b/public/build/assets/app-DAuSTPXG.css
+new file mode 100644
+--- /dev/null
++++ b/public/build/assets/app-DAuSTPXG.css
+@@ -0,0 +1 @@
++@import"https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap";:root{--bg-dark: #050505;--bg-surface: rgba(20, 20, 20, .4);--bg-card: rgba(255, 255, 255, .03);--primary: #4F46E5;--primary-glow: rgba(79, 70, 229, .6);--secondary: #06B6D4;--secondary-glow: rgba(6, 182, 212, .6);--accent: #ec4899;--text-main: #FFFFFF;--text-muted: #9CA3AF;--glass-border: rgba(255, 255, 255, .08);--glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, .3);--font-heading: "Clash Display", sans-serif;--font-body: "Inter", sans-serif;--transition-smooth: all .6s cubic-bezier(.16, 1, .3, 1);--transition-fast: all .3s ease}*,*:before,*:after{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font-body);background-color:var(--bg-dark);color:var(--text-main);line-height:1.6;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;position:relative}#cursor-glow{position:fixed;top:0;left:0;width:400px;height:400px;background:radial-gradient(circle,var(--primary-glow) 0%,transparent 70%);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;opacity:.5;filter:blur(50px);transition:opacity .3s ease}a,button{cursor:pointer;text-decoration:none;color:inherit}ul{list-style:none}.container{width:100%;max-width:1300px;margin:0 auto;padding:0 2rem;position:relative;z-index:10}h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:600;line-height:1.1;color:var(--text-main)}.text-gradient{background:linear-gradient(135deg,#fff,#9ca3af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.text-gradient-primary{background:linear-gradient(to right,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:1rem 2.5rem;font-family:var(--font-heading);font-size:1rem;font-weight:500;border-radius:100px;border:none;color:#fff;background:#ffffff0d;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--glass-border);overflow:hidden;transition:var(--transition-smooth);z-index:1}.btn:before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));z-index:-1;opacity:0;transition:opacity .5s ease}.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 30px var(--primary-glow);border-color:transparent}.btn:hover:before{opacity:1}.btn-primary{background:linear-gradient(90deg,var(--primary),var(--secondary));border:none}.btn-primary:before{background:linear-gradient(90deg,var(--secondary),var(--primary))}.header{position:fixed;top:0;left:0;right:0;z-index:100;background:transparent;transition:var(--transition-smooth);padding:1rem 0}.header.scrolled{background:#050505cc;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);padding:.5rem 0}.navbar{display:flex;justify-content:space-between;align-items:center;height:70px}.brand{font-family:var(--font-heading);font-size:1.8rem;font-weight:700;letter-spacing:1px}.brand span{color:var(--secondary)}.nav-links{display:flex;gap:2.5rem;align-items:center;background:#ffffff08;padding:.75rem 2rem;border-radius:100px;border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.mobile-toggle{display:none;background:transparent;border:none;color:var(--text-main);font-size:1.8rem;cursor:pointer}.mobile-nav{display:none;background:#050505f2;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;top:100%;left:0;width:100%;border-bottom:1px solid var(--glass-border);padding:1rem 0;z-index:99}.mobile-nav.open{display:block}.mobile-nav .nav-item{padding:1rem 2rem;border-bottom:1px solid rgba(255,255,255,.05)}.mobile-nav .nav-link{color:var(--text-main);font-size:1.1rem;display:block}.mobile-nav .nav-link:after{display:none}.nav-link{font-size:.95rem;color:var(--text-muted);position:relative;transition:var(--transition-fast)}.nav-link:hover{color:#fff}.nav-link:after{content:"";position:absolute;bottom:-5px;left:50%;width:5px;height:5px;border-radius:50%;background:var(--primary);transform:translate(-50%) scale(0);transition:var(--transition-fast)}.nav-link:hover:after{transform:translate(-50%) scale(1)}.ambient-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;z-index:-2;background:var(--bg-dark)}.blob{position:absolute;filter:blur(90px);border-radius:50%;animation:float 20s infinite alternate cubic-bezier(.4,0,.2,1);opacity:.4}.blob-1{top:-10%;left:-10%;width:50vw;height:50vw;background:var(--primary);animation-delay:0s}.blob-2{bottom:-20%;right:-10%;width:60vw;height:60vw;background:var(--secondary);animation-delay:-5s}.blob-3{top:40%;left:60%;width:40vw;height:40vw;background:var(--accent);animation-delay:-10s}@keyframes float{0%{transform:translate(0) scale(1)}50%{transform:translate(5%,10%) scale(1.1)}to{transform:translate(-5%,-5%) scale(.9)}}.noise-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;background:url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>');opacity:.03;pointer-events:none;z-index:-1}.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;padding-top:80px}.hero-pill{display:inline-block;padding:.5rem 1.25rem;font-size:.85rem;font-weight:500;background:#ffffff0d;border:1px solid var(--glass-border);border-radius:100px;margin-bottom:2rem;color:var(--secondary);letter-spacing:1px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-transform:uppercase}.hero-title{font-size:5.5rem;letter-spacing:-2px;margin-bottom:1.5rem;line-height:1.05;text-transform:capitalize}.hero-text{font-size:1.25rem;color:var(--text-muted);max-width:650px;margin:0 auto 3rem;font-weight:300}.marquee-container{width:100%;overflow:hidden;background:#ffffff05;border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);padding:1.5rem 0;margin-top:5rem;display:flex}.marquee{display:flex;white-space:nowrap;animation:marquee 30s linear infinite;gap:4rem}.marquee h2{font-size:1.5rem;font-weight:400;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px}.marquee h2 span{color:var(--primary);margin:0 1rem}@keyframes marquee{0%{transform:translate(0)}to{transform:translate(-50%)}}.reveal,.reveal-up{opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.16,1,.3,1)}.reveal-left{opacity:0;transform:translate(-40px);transition:1s cubic-bezier(.16,1,.3,1)}.reveal-right{opacity:0;transform:translate(40px);transition:1s cubic-bezier(.16,1,.3,1)}.reveal-scale{opacity:0;transform:scale(.9);transition:1s cubic-bezier(.16,1,.3,1)}.revealed{opacity:1;transform:translate(0) scale(1)}.section{padding:8rem 0;position:relative}.section-title{font-size:3.5rem;margin-bottom:1rem;text-align:center}.section-subtitle{text-align:center;color:var(--text-muted);max-width:600px;margin:0 auto 4rem;font-size:1.1rem}.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2rem}.glass-card{background:var(--bg-card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:24px;padding:2.5rem;position:relative;overflow:hidden;box-shadow:var(--glass-shadow);transform-style:preserve-3d;transform:perspective(1000px)}.glass-card:before{content:"";position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);transform:skew(-20deg);transition:.5s ease}.glass-card:hover:before{left:150%}.card-icon-wrap{width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,#ffffff1a,#fff0);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--secondary);margin-bottom:2rem;box-shadow:inset 0 0 20px #ffffff05}.glass-card h3{font-size:1.5rem;margin-bottom:1rem}.glass-card p{color:var(--text-muted);font-size:1rem;margin-bottom:1.5rem;line-height:1.6}.media-card{padding:1rem}.media-card .img-container{width:100%;height:260px;border-radius:16px;overflow:hidden;margin-bottom:1.5rem;position:relative}.media-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}.media-card:hover img{transform:scale(1.1) rotate(1deg)}.bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;grid-auto-rows:300px}.bento-item{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:24px;padding:2.5rem;position:relative;overflow:hidden;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.bento-item.large{grid-column:span 2;grid-row:span 2}.bento-item.tall{grid-row:span 2}.cta-box{background:linear-gradient(135deg,#4f46e51a,#06b6d41a);border:1px solid rgba(255,255,255,.1);border-radius:32px;padding:6rem 3rem;text-align:center;position:relative;overflow:hidden}.cta-box:after{content:"";position:absolute;top:50%;left:50%;width:300px;height:300px;background:radial-gradient(circle,var(--primary),transparent);transform:translate(-50%,-50%);filter:blur(100px);z-index:-1;opacity:.5}.footer{border-top:1px solid var(--glass-border);padding:5rem 0 0;margin-top:5rem;position:relative;z-index:10}.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:3rem;padding-bottom:4rem}.footer-col{min-width:0;overflow-wrap:anywhere}.footer-col h4{font-family:var(--font-heading);font-size:1.15rem;color:#fff;margin-bottom:1.5rem;position:relative;padding-bottom:.75rem}.footer-col h4:after{content:"";position:absolute;bottom:0;left:0;width:30px;height:2px;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:2px}.footer-col p,.footer-col div{color:var(--text-muted);font-size:.95rem;line-height:1.7}.footer-links{display:flex;flex-direction:column;gap:.85rem}.footer-links a{color:var(--text-muted);font-size:.95rem;transition:var(--transition-fast);display:inline-flex;align-items:center;gap:.5rem}.footer-links a:before{content:"→";opacity:0;transform:translate(-8px);transition:var(--transition-fast);color:var(--secondary);font-size:.85rem}.footer-links a:hover{color:#fff;transform:translate(6px)}.footer-links a:hover:before{opacity:1;transform:translate(0)}.footer-newsletter{display:flex;background:#ffffff0a;border:1px solid var(--glass-border);border-radius:100px;padding:.3rem;margin-top:1rem;width:100%;transition:var(--transition-fast)}.footer-newsletter:focus-within{border-color:var(--primary);box-shadow:0 0 20px #4f46e526}.footer-newsletter input{flex:1;background:transparent;border:none;padding:.75rem 1.25rem;color:#fff;outline:none;font-family:var(--font-body);font-size:.9rem;min-width:0}.footer-newsletter input::placeholder{color:#ffffff4d}.footer-newsletter button{background:linear-gradient(90deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:100px;padding:.65rem 1.5rem;font-weight:600;font-size:.9rem;cursor:pointer;transition:var(--transition-fast);white-space:nowrap}.footer-newsletter button:hover{opacity:.9;transform:scale(1.03)}.footer-bottom{border-top:1px solid var(--glass-border);padding:1.5rem 0;background:#0003}.footer-bottom-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}.footer-copyright{color:var(--text-muted);font-size:.9rem}.social-icons{display:flex;gap:.75rem;align-items:center}.social-icons a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#ffffff0f;border:1px solid var(--glass-border);color:var(--text-muted);font-size:1rem;transition:var(--transition-fast)}.social-icons a:hover{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent;transform:translateY(-3px);box-shadow:0 8px 20px var(--primary-glow)}.page-header{padding:10rem 0 4rem;text-align:center;position:relative}.page-header h1{font-family:var(--font-heading);font-size:3.5rem;margin-bottom:1.5rem;background:linear-gradient(135deg,#fff,#9ca3af);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.page-header .page-desc{color:var(--text-muted);font-size:1.15rem;max-width:650px;margin:0 auto;line-height:1.8}.form-glass{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:24px;padding:3rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.form-group{margin-bottom:1.5rem}.form-group label{display:block;font-family:var(--font-heading);font-size:.95rem;color:var(--text-muted);margin-bottom:.5rem;font-weight:500}.form-input,.form-textarea{width:100%;background:#ffffff0a;border:1px solid var(--glass-border);border-radius:12px;padding:.9rem 1.25rem;color:#fff;font-family:var(--font-body);font-size:1rem;outline:none;transition:var(--transition-fast)}.form-input:focus,.form-textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px #4f46e526;background:#ffffff0f}.form-input::placeholder,.form-textarea::placeholder{color:#ffffff40}.form-textarea{resize:vertical;min-height:140px}.form-error{color:#f87171;font-size:.85rem;margin-top:.4rem}.form-success{background:#22c55e1a;border:1px solid rgba(34,197,94,.3);color:#4ade80;padding:1rem 1.5rem;border-radius:12px;margin-bottom:2rem;font-size:.95rem}.service-card{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:24px;padding:2.5rem;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;flex-direction:column;transition:var(--transition-smooth);position:relative;overflow:hidden}.service-card:hover{border-color:#4f46e54d;transform:translateY(-6px);box-shadow:0 20px 40px #0000004d}.service-card-header{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem}.service-card-icon{flex-shrink:0;width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#4f46e526,#06b6d426);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--secondary);transition:var(--transition-fast)}.service-card:hover .service-card-icon{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;transform:scale(1.1) rotate(5deg);box-shadow:0 8px 20px var(--primary-glow)}.service-card-title{font-family:var(--font-heading);font-size:1.3rem;color:#fff}.service-card-text{color:var(--text-muted);font-size:.95rem;line-height:1.7;flex:1}.service-card-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--secondary);font-weight:600;font-size:.95rem;margin-top:1.5rem;transition:var(--transition-fast)}.service-card-link:hover{color:#fff;gap:.75rem}.contact-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:3rem}.contact-detail-item{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:16px;padding:1.5rem;text-align:center;transition:var(--transition-fast)}.contact-detail-item:hover{border-color:#4f46e54d}.contact-detail-item strong{display:block;color:var(--text-muted);font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem}.contact-detail-item a,.contact-detail-item span{color:#fff;font-size:1rem}.contact-detail-item a:hover{color:var(--secondary)}.pagination{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:3rem}.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 .75rem;border-radius:10px;border:1px solid var(--glass-border);background:var(--bg-card);color:var(--text-muted);font-size:.9rem;font-weight:500;transition:var(--transition-fast)}.pagination a:hover{border-color:var(--primary);color:#fff;background:#4f46e526}.pagination .active{background:linear-gradient(90deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}@media (max-width: 900px){.hero-title{font-size:3.5rem}.page-header h1,.section-title{font-size:2.5rem}.bento-grid{grid-template-columns:1fr;grid-auto-rows:auto}.bento-item.large,.bento-item.tall{grid-column:span 1;grid-row:auto}.footer-grid{grid-template-columns:1fr 1fr;gap:2rem}.nav-links{display:none}.navbar .brand{min-width:0;max-width:calc(100% - 48px)}.navbar .brand img{max-width:100%;height:auto!important;margin-right:0!important}.mobile-toggle{display:block;flex-shrink:0}.footer-bottom-inner{justify-content:center;flex-direction:column;text-align:center}.form-glass{padding:2rem 1.5rem}}@media (max-width: 600px){.footer-grid{grid-template-columns:1fr}.hero-title{font-size:2.5rem}.page-header{padding:8rem 0 3rem}.page-header h1{font-size:2rem}.section{padding:5rem 0}.contact-details{grid-template-columns:1fr}}.nav-item{position:relative}.dropdown-menu{position:absolute;top:100%;left:0;min-width:200px;background:#050505f2;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:12px;padding:.5rem 0;opacity:0;visibility:hidden;transform:translateY(10px);transition:var(--transition-fast);z-index:200;box-shadow:0 10px 30px #00000080}.nav-item:hover .dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}.dropdown-menu li{list-style:none}.dropdown-item{display:block;padding:.75rem 1.5rem;color:var(--text-muted);font-size:.95rem;transition:var(--transition-fast)}.dropdown-item:hover{color:#fff;background:#ffffff0d}.mobile-nav .dropdown-menu{position:static;opacity:1;visibility:visible;transform:none;background:transparent;border:none;box-shadow:none;padding-left:1.5rem;display:none}.mobile-nav .nav-item:hover .dropdown-menu,.mobile-nav .nav-item:focus-within .dropdown-menu{display:block}
+diff --git a/public/build/manifest.json b/public/build/manifest.json
+--- a/public/build/manifest.json
++++ b/public/build/manifest.json
+@@ -12,7 +12,7 @@
+     "name": "three"
+   },
+   "resources/css/app.css": {
+-    "file": "assets/app-CAHgJ02d.css",
++    "file": "assets/app-DAuSTPXG.css",
+     "src": "resources/css/app.css",
+     "isEntry": true
+   },
+diff --git a/resources/css/app.css b/resources/css/app.css
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -405,6 +405,11 @@
+   padding-bottom: 4rem;
+ }
+ 
++.footer-col {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
+ .footer-col h4 {
+   font-family: var(--font-heading);
+   font-size: 1.15rem;
+@@ -477,6 +482,7 @@
+   box-shadow: 0 0 20px rgba(79, 70, 229, 0.15);
+ }
+ .footer-newsletter input {
++  min-width: 0;
+   flex: 1;
+   background: transparent;
+   border: none;
+@@ -799,7 +805,9 @@
+   .bento-item.large, .bento-item.tall { grid-column: span 1; grid-row: auto; }
+   .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+   .nav-links { display: none; }
+-  .mobile-toggle { display: block; }
++  .navbar .brand { min-width: 0; max-width: calc(100% - 48px); }
++  .navbar .brand img { max-width: 100%; height: auto !important; margin-right: 0 !important; }
++  .mobile-toggle { display: block; flex-shrink: 0; }
+   .footer-bottom-inner { justify-content: center; flex-direction: column; text-align: center; }
+   .form-glass { padding: 2rem 1.5rem; }
+ }
+diff --git a/resources/views/admin/portfolio/create.blade.php b/resources/views/admin/portfolio/create.blade.php
+--- a/resources/views/admin/portfolio/create.blade.php
++++ b/resources/views/admin/portfolio/create.blade.php
+@@ -39,6 +39,12 @@
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                 </div>
+                 <div>
++                    <label for="website_url" class="block text-sm font-medium text-gray-700">Verified Website URL</label>
++                    <input type="url" name="website_url" id="website_url" value="{{ old('website_url', $portfolio->website_url) }}"
++                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
++                    @error('website_url')<p class="text-red-600">{{ $message }}</p>@enderror
++                </div>
++                <div>
+                     <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
+                     <input type="file" name="image" id="image"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+diff --git a/resources/views/admin/portfolio/edit.blade.php b/resources/views/admin/portfolio/edit.blade.php
+--- a/resources/views/admin/portfolio/edit.blade.php
++++ b/resources/views/admin/portfolio/edit.blade.php
+@@ -5,6 +5,8 @@
+ 
+ @section('content')
+     <div class="bg-white p-6 rounded-lg shadow-md">
++        <p class="mb-4">{{ \App\Support\PortfolioContent::label($portfolio) }}.
++            Original records are retained below. Verification evidence and case-study publication are managed in config/portfolio.php.</p>
+         <form action="{{ route('admin.portfolio.update', $portfolio->id) }}" method="POST" enctype="multipart/form-data">
+             @csrf
+             @method('PUT')
+@@ -40,6 +42,12 @@
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                 </div>
+                 <div>
++                    <label for="website_url" class="block text-sm font-medium text-gray-700">Verified Website URL</label>
++                    <input type="url" name="website_url" id="website_url" value="{{ old('website_url', $portfolio->website_url) }}"
++                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
++                    @error('website_url')<p class="text-red-600">{{ $message }}</p>@enderror
++                </div>
++                <div>
+                     <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
+                     @if($portfolio->image)
+                         <div class="mb-2">
+@@ -85,4 +93,4 @@
+             </div>
+         </form>
+     </div>
+-@endsection
+\ No newline at end of file
++@endsection
+diff --git a/resources/views/front/portfolio/case-study.blade.php b/resources/views/front/portfolio/case-study.blade.php
+--- a/resources/views/front/portfolio/case-study.blade.php
++++ b/resources/views/front/portfolio/case-study.blade.php
+@@ -1,131 +1,94 @@
+ @extends('front.layouts.cinematic')
+ 
+-
+ @section('content')
+-
+-    {{-- ══ PAGE HERO ══ --}}
+     <section class="cin-page-hero">
+         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
+-            <span class="cin-section-label">Case Study</span>
+-            <h1 class="cin-page-hero__title text-gradient">{{ $project->title }} Case Study</h1>
+-            <p class="cin-page-hero__desc">{{ $project->short_description }}</p>
++            <span class="cin-section-label">{{ $isPreview ? 'Case Study · Draft Preview' : 'Case Study' }}</span>
++            <h1 class="cin-page-hero__title text-gradient">{{ $caseStudy['heading'] }}</h1>
++            <p class="cin-page-hero__desc">{{ $caseStudy['business'] }}</p>
+             <div class="cin-breadcrumb">
+-                <a href="{{ route('home') }}">Home</a>
+-                <span>/</span>
+-                <a href="{{ route('portfolio') }}">Portfolio</a>
+-                <span>/</span>
+-                <span>{{ $project->title }}</span>
++                <a href="{{ route('home') }}">Home</a><span>/</span>
++                <a href="{{ route('portfolio') }}">Portfolio</a><span>/</span>
++                <span>{{ $caseStudy['client_name'] }}</span>
+             </div>
+         </div>
+     </section>
+-
+-    {{-- ══ CASE STUDY CONTENT ══ --}}
+     <section class="cin-page-section">
+         <div class="container" style="max-width:900px;margin:0 auto;">
+-
+-            {{-- Project Hero Image --}}
+-            @if($project->image)
+-                <div class="cin-case-study__hero-image">
+-                    <img src="{{ asset('storage/'.$project->image) }}"
+-                         alt="{{ $project->title }} – {{ $project->category }} project screenshot"
+-                         width="900" height="500"
+-                         loading="eager">
+-                </div>
++            @if($isPreview)
++                <aside class="cin-case-study__meta-card" aria-label="Draft status">
++                    <strong>Draft for review — not approved for publication.</strong>
++                    <p>The client brief, Webzy’s exact role and permission to display screenshots still need verification. Source-code observations below do not establish authorship or delivery outcomes.</p>
++                </aside>
+             @endif
+ 
+-            {{-- Project Overview Card --}}
+-            <div class="cin-case-study__meta-card">
+-                <div class="cin-case-study__meta-grid">
+-                    @if($project->client_name)
+-                        <div class="cin-case-study__meta-item">
+-                            <span class="cin-case-study__meta-label"><i class="fa-solid fa-building"></i> Client</span>
+-                            <span class="cin-case-study__meta-value">{{ $project->client_name }}</span>
+-                        </div>
+-                    @endif
+-                    @if($project->category)
+-                        <div class="cin-case-study__meta-item">
+-                            <span class="cin-case-study__meta-label"><i class="fa-solid fa-tag"></i> Category</span>
+-                            <span class="cin-case-study__meta-value">{{ $project->category }}</span>
+-                        </div>
++            @foreach($caseStudy['screenshots'] as $image)
++                @if(!empty($image['approval_reference']) && !empty($image['variants']))
++                    @php
++                        $variants = collect($image['variants'])->filter(fn ($path) => \App\Support\PortfolioContent::imagePath($path));
++                        $srcset = $variants->map(fn ($path, $width) => asset('storage/'.$path).' '.$width.'w')->implode(', ');
++                    @endphp
++                    @if($variants->isNotEmpty())
++                        <figure class="cin-case-study__hero-image">
++                            <img src="{{ asset('storage/'.$variants->last()) }}" srcset="{{ $srcset }}"
++                                 sizes="(max-width: 900px) calc(100vw - 48px), 852px"
++                                 alt="{{ $image['alt'] }}" width="{{ $image['width'] }}" height="{{ $image['height'] }}"
++                                 loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async"
++                                 style="width:100%;height:auto;display:block;">
++                            @if(!empty($image['caption']))<figcaption>{{ $image['caption'] }}</figcaption>@endif
++                        </figure>
+                     @endif
+-                    @if($project->project_date)
+-                        <div class="cin-case-study__meta-item">
+-                            <span class="cin-case-study__meta-label"><i class="fa-solid fa-calendar"></i> Date</span>
+-                            <span class="cin-case-study__meta-value">{{ \Carbon\Carbon::parse($project->project_date)->format('F Y') }}</span>
+-                        </div>
+-                    @endif
+-                    @if($project->location)
+-                        <div class="cin-case-study__meta-item">
+-                            <span class="cin-case-study__meta-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+-                            <span class="cin-case-study__meta-value">{{ $project->location }}</span>
+-                        </div>
+-                    @endif
+-                    @if($project->website_url)
+-                        <div class="cin-case-study__meta-item">
+-                            <span class="cin-case-study__meta-label"><i class="fa-solid fa-globe"></i> Website</span>
+-                            <a href="{{ $project->website_url }}" class="cin-case-study__meta-value cin-case-study__meta-link" target="_blank" rel="noopener noreferrer">
+-                                {{ parse_url($project->website_url, PHP_URL_HOST) }} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i>
+-                            </a>
+-                        </div>
+-                    @endif
+-                </div>
+-            </div>
++                @endif
++            @endforeach
++            @if($isPreview && empty($caseStudy['screenshots']))
++                <p class="cin-case-study__body">No approved screenshots are available. The existing portfolio artwork has not been verified as a capture of this application.</p>
++            @endif
+ 
+-            {{-- Case Study Body --}}
+             <article class="cin-case-study__body">
+-                {!! $project->description !!}
++                <h2>Business and Requirements</h2>
++                <p>{{ $caseStudy['business'] }}</p>
++                @if(!empty($caseStudy['website_url']))
++                    <p><a href="{{ $caseStudy['website_url'] }}" target="_blank" rel="noopener noreferrer">Visit {{ $caseStudy['client_name'] }}</a></p>
++                @endif
++                @if($caseStudy['requirements'])
++                    <ul>@foreach($caseStudy['requirements'] as $requirement)<li>{{ $requirement }}</li>@endforeach</ul>
++                @elseif($isPreview)
++                    <p>The original business requirements have not been documented in the available records.</p>
++                @endif
++                <h2>Webzy’s Role and Work Delivered</h2>
++                @if($caseStudy['role'])
++                    <p>{{ $caseStudy['role'] }}</p>
++                @elseif($isPreview)
++                    <p>Webzy’s exact contribution needs confirmation before publication.</p>
++                @endif
+             </article>
+-
+-            {{-- Technologies & Features --}}
+-            @if(!empty($technologies))
+-                <div class="cin-case-study__section">
+-                    <h2 class="cin-case-study__section-title">Technologies Used</h2>
+-                    <div class="cin-case-study__tech-grid">
+-                        @foreach($technologies as $tech)
+-                            <span class="cin-case-study__tech-tag">{{ $tech }}</span>
+-                        @endforeach
+-                    </div>
+-                </div>
+-            @endif
+-
+-            @if(!empty($features))
+-                <div class="cin-case-study__section">
+-                    <h2 class="cin-case-study__section-title">Key Features Delivered</h2>
+-                    <div class="cin-case-study__features-grid">
+-                        @foreach($features as $feature)
+-                            <div class="cin-case-study__feature-item">
+-                                <i class="fa-solid fa-check-circle"></i>
+-                                <span>{{ $feature }}</span>
+-                            </div>
+-                        @endforeach
+-                    </div>
+-                </div>
++            <section class="cin-case-study__section">
++                <h2 class="cin-case-study__section-title">Technologies</h2>
++                <div class="cin-case-study__tech-grid">
++                    @foreach($caseStudy['technologies'] as $tech)<span class="cin-case-study__tech-tag">{{ $tech }}</span>@endforeach
++                </div>
++            </section>
++            <section class="cin-case-study__section">
++                <h2 class="cin-case-study__section-title">{{ $isPreview ? 'Features Observed in the Source' : 'Implemented Features' }}</h2>
++                <ul class="cin-case-study__body">
++                    @foreach($caseStudy['features'] as $feature)<li>{{ $feature }}</li>@endforeach
++                </ul>
++            </section>
++            @if(!empty($caseStudy['outcomes']))
++                <section class="cin-case-study__section">
++                    <h2 class="cin-case-study__section-title">Documented Outcomes</h2>
++                    <ul class="cin-case-study__body">
++                        @foreach($caseStudy['outcomes'] as $outcome)<li>{{ $outcome }}</li>@endforeach
++                    </ul>
++                </section>
+             @endif
+-
+-            {{-- Webzy's Role --}}
+-            @if(!empty($role))
+-                <div class="cin-case-study__section">
+-                    <h2 class="cin-case-study__section-title">Webzy's Role</h2>
+-                    <div class="cin-case-study__body">
+-                        <p>{{ $role }}</p>
+-                    </div>
+-                </div>
+-            @endif
+-
+-            {{-- CTA --}}
+             <div class="cin-case-study__cta">
+-                <p>Interested in a similar project?</p>
++                <p>Discuss your website requirements with Webzy.</p>
+                 <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
+-                    <a href="{{ route('contact') }}" class="btn btn-primary">
+-                        Start Your Project <i class="fa fa-arrow-right" style="margin-left:0.5rem;"></i>
+-                    </a>
+-                    <a href="{{ route('services') }}" class="btn">
+-                        View Our Services <i class="fa fa-arrow-right" style="margin-left:0.5rem;"></i>
+-                    </a>
++                    <a href="{{ route('contact') }}" class="btn btn-primary">Start Your Project</a>
++                    <a href="{{ route('services.show', $caseStudy['service_slug']) }}" class="btn">Website Development Services</a>
+                 </div>
+             </div>
+-
+         </div>
+     </section>
+-
+ @endsection
+diff --git a/resources/views/front/portfolio/index.blade.php b/resources/views/front/portfolio/index.blade.php
+--- a/resources/views/front/portfolio/index.blade.php
++++ b/resources/views/front/portfolio/index.blade.php
+@@ -43,9 +43,10 @@
+                         @endif
+                         <div class="cin-portfolio-card__body">
+                             <span class="cin-portfolio-card__category">{{ $project->category ?? 'Project' }}</span>
+-                            <h3 class="cin-portfolio-card__title">{{ $project->title }}</h3>
++                            <h2 class="cin-portfolio-card__title">{{ $project->title }}</h2>
++                            <p class="cin-portfolio-card__text">{{ \App\Support\PortfolioContent::label($project) }}</p>
+                             <p class="cin-portfolio-card__text">{{ $project->short_description }}</p>
+-                            @if($project->slug === 'postzy-modern-blog-news-platform')
++                            @if(\App\Support\PortfolioContent::canPublish($project))
+                                 <a href="{{ route('portfolio.case-study', $project->slug) }}"
+                                    class="cin-service-link">
+                                     View Case Study <i class="fa fa-arrow-right"></i>
+@@ -81,4 +82,4 @@
+         </div>
+     </section>
+ 
+-@endsection
+\ No newline at end of file
++@endsection
+diff --git a/resources/views/front/portfolio/show.blade.php b/resources/views/front/portfolio/show.blade.php
+--- a/resources/views/front/portfolio/show.blade.php
++++ b/resources/views/front/portfolio/show.blade.php
+@@ -8,6 +8,7 @@
+         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
+             <span class="cin-section-label">{{ $project->category ?? 'Project' }}</span>
+             <h1 class="cin-page-hero__title text-gradient">{{ $project->title }}</h1>
++            <p class="cin-page-hero__desc">{{ \App\Support\PortfolioContent::label($project) }}</p>
+             <div class="cin-breadcrumb">
+                 <a href="{{ route('home') }}">Home</a>
+                 <span>/</span>
+@@ -55,6 +56,9 @@
+ 
+                 {{-- CTA --}}
+                 <div style="margin-top:3rem;text-align:center;">
++                    @if(\App\Support\PortfolioContent::canPublish($project))
++                        <p><a href="{{ route('portfolio.case-study', $project->slug) }}">Read the case study</a></p>
++                    @endif
+                     <a href="{{ route('contact') }}" class="btn btn-primary">
+                         Start a Similar Project <i class="fa fa-arrow-right" style="margin-left:0.5rem;"></i>
+                     </a>
+diff --git a/tests/Feature/ExampleTest.php b/tests/Feature/ExampleTest.php
+--- a/tests/Feature/ExampleTest.php
++++ b/tests/Feature/ExampleTest.php
+@@ -2,11 +2,14 @@
+ 
+ namespace Tests\Feature;
+ 
+-// use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Foundation\Testing\RefreshDatabase;
+ use Tests\TestCase;
+ 
+ class ExampleTest extends TestCase
+ {
++    use RefreshDatabase;
++
++    public $mockConsoleOutput = false;
+     /**
+      * A basic test example.
+      */
+diff --git a/tests/Feature/PortfolioCaseStudyTest.php b/tests/Feature/PortfolioCaseStudyTest.php
+new file mode 100644
+--- /dev/null
++++ b/tests/Feature/PortfolioCaseStudyTest.php
+@@ -0,0 +1,194 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Portfolio;
++use App\Models\User;
++use App\Support\PortfolioContent;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\Storage;
++use Tests\TestCase;
++
++class PortfolioCaseStudyTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public $mockConsoleOutput = false;
++
++    private string $slug = 'postzy-modern-blog-news-platform';
++    private string $imageDirectory;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        config(['portfolio.preview' => false]);
++        $this->imageDirectory = sys_get_temp_dir().'/webzy-case-study-test-'.bin2hex(random_bytes(6));
++        mkdir($this->imageDirectory.'/storage/portfolio', 0777, true);
++        $this->app->usePublicPath($this->imageDirectory);
++        $this->withoutVite();
++        Portfolio::create([
++            'title' => 'Postzy – Old News Platform',
++            'slug' => $this->slug,
++            'client_name' => 'Postzy',
++            'status' => true,
++            'meta_title' => 'Outdated CMS title',
++            'description' => '<p>Unverified 50,000 users and 40% improvement.</p>',
++            'website_url' => 'https://postzy.webzy.co.in',
++        ]);
++    }
++
++    protected function tearDown(): void
++    {
++        // Test images are created in an isolated directory, never in production storage.
++        if (isset($this->imageDirectory)) {
++            \Illuminate\Support\Facades\File::deleteDirectory($this->imageDirectory);
++        }
++        parent::tearDown();
++    }
++
++    private function approvedFixture(): void
++    {
++        // Synthetic test data only; these statements are not Postzy client evidence.
++        $image = imagecreatetruecolor(480, 270);
++        imagewebp($image, $this->imageDirectory.'/storage/portfolio/test.webp');
++        imagedestroy($image);
++        config([
++            'portfolio.reviews.'.$this->slug => ['classification' => 'client', 'evidence' => 'test fixture'],
++            'portfolio.case_studies.'.$this->slug.'.published' => true,
++            'portfolio.case_studies.'.$this->slug.'.facts_verified' => true,
++            'portfolio.case_studies.'.$this->slug.'.permission_reference' => 'test fixture approval',
++            'portfolio.case_studies.'.$this->slug.'.requirements' => ['A content calendar.'],
++            'portfolio.case_studies.'.$this->slug.'.role' => 'Synthetic test role.',
++            'portfolio.case_studies.'.$this->slug.'.screenshots' => [[
++                'approval_reference' => 'test fixture image approval',
++                'alt' => 'Test content calendar showing scheduled posts',
++                'width' => 480, 'height' => 270,
++                'variants' => [480 => 'portfolio/test.webp'],
++            ]],
++        ]);
++    }
++
++    public function test_unverified_content_is_preserved_in_database_but_not_presented_as_fact(): void
++    {
++        $this->get('/portfolio')->assertOk()->assertSee('Details awaiting verification')
++            ->assertSee('Postzy – Social Publishing Platform')->assertDontSee('View Case Study');
++        $this->get('/portfolio/'.$this->slug)->assertOk()->assertDontSee('50,000')->assertDontSee('40%');
++        $this->assertStringContainsString('50,000', Portfolio::first()->description);
++        $this->get('/portfolio/'.$this->slug.'/case-study')->assertStatus(301)
++            ->assertRedirect('/portfolio/'.$this->slug);
++        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/case-study');
++    }
++
++    public function test_local_draft_has_noindex_and_no_authorship_schema(): void
++    {
++        config(['portfolio.preview' => true]);
++        $response = $this->get('/portfolio/'.$this->slug.'/case-study')->assertOk()
++            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
++            ->assertSee('Draft for review')->assertSee('Laravel 12')
++            ->assertDontSee('Laravel 10')->assertDontSee('CreativeWork');
++        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
++        $this->get('/sitemap.xml')->assertDontSee('/case-study');
++    }
++
++    public function test_preview_flag_cannot_expose_draft_in_production(): void
++    {
++        config(['portfolio.preview' => true]);
++        $this->app->instance('env', 'production');
++        $this->get('/portfolio/'.$this->slug.'/case-study')->assertStatus(301);
++    }
++
++    public function test_published_html_metadata_links_images_and_sitemap_are_consistent(): void
++    {
++        $this->approvedFixture();
++        $response = $this->get('/portfolio/'.$this->slug.'/case-study?utm_source=test')->assertOk();
++        $html = $response->getContent();
++        $this->assertNull($response->headers->get('X-Robots-Tag'));
++        $this->assertSame(1, substr_count($html, '<h1 '));
++        $this->assertSame(1, substr_count($html, '<title>'));
++        $response->assertSee('<title>Postzy Website Development Case Study | Webzy</title>', false)
++            ->assertSee('href="https://webzy.co.in/portfolio/'.$this->slug.'/case-study"', false)
++            ->assertSee('name="description" content="Explore Postzy', false)
++            ->assertSee('index, follow, max-image-preview:large')
++            ->assertSee('/services/custom-website-development')
++            ->assertSee('/contact-us')->assertSee('srcset=')->assertSee('sizes=')
++            ->assertSee('href="https://postzy.webzy.co.in/"', false)
++            ->assertSee('Test content calendar showing scheduled posts')
++            ->assertDontSee('noindex')->assertDontSee('Documented Outcomes')
++            ->assertDontSee('50,000');
++        $this->get('/portfolio')->assertSee('View Case Study');
++        $this->get('/portfolio/'.$this->slug)->assertOk()->assertDontSee('50,000')->assertSee('Read the case study');
++        $this->get('/sitemap.xml')->assertSee('https://webzy.co.in/portfolio/'.$this->slug.'/case-study');
++    }
++
++    public function test_missing_approval_or_image_blocks_publication_even_when_enabled(): void
++    {
++        $this->approvedFixture();
++        config(['portfolio.case_studies.'.$this->slug.'.permission_reference' => null]);
++        $this->assertFalse(PortfolioContent::canPublish(Portfolio::first()));
++        config(['portfolio.case_studies.'.$this->slug.'.permission_reference' => 'test approval']);
++        unlink($this->imageDirectory.'/storage/portfolio/test.webp');
++        $this->assertFalse(PortfolioContent::canPublish(Portfolio::first()));
++        $this->get('/sitemap.xml')->assertDontSee('/case-study');
++    }
++
++    public function test_unknown_and_inactive_projects_do_not_have_case_studies(): void
++    {
++        $this->get('/portfolio/unknown/case-study')->assertNotFound();
++        Portfolio::first()->update(['slug' => 'no-case-study']);
++        $this->get('/portfolio/no-case-study/case-study')->assertNotFound();
++        Portfolio::first()->update(['slug' => $this->slug, 'status' => false]);
++        config(['portfolio.preview' => true]);
++        $this->get('/portfolio/'.$this->slug.'/case-study')->assertNotFound();
++    }
++
++    public function test_demo_and_concept_labels_require_confirmation(): void
++    {
++        config(['portfolio.reviews.'.$this->slug => ['classification' => 'demo']]);
++        $this->assertSame('Details awaiting verification', PortfolioContent::label(Portfolio::first()));
++        config(['portfolio.reviews.'.$this->slug.'.evidence' => 'test owner confirmation']);
++        $this->get('/portfolio')->assertSee('Demo project');
++        $this->get('/portfolio/'.$this->slug)->assertDontSee('50,000');
++        config(['portfolio.reviews.'.$this->slug.'.classification' => 'concept']);
++        $this->get('/portfolio')->assertSee('Concept project');
++        $this->assertFalse(PortfolioContent::canPublish(Portfolio::first()));
++    }
++
++    public function test_admin_can_correct_an_external_link_and_unpublish_without_changing_slug(): void
++    {
++        $user = User::create(['name' => 'Reviewer', 'email' => 'reviewer@example.test', 'password' => bcrypt('test-password')]);
++        $project = Portfolio::first();
++        $this->actingAs($user)->put('/admin/portfolio/'.$project->id, [
++            'title' => 'Corrected title', 'website_url' => 'https://example.test/project',
++        ])->assertRedirect();
++        $project->refresh();
++        $this->assertSame('https://example.test/project', $project->website_url);
++        $this->assertSame($this->slug, $project->slug);
++        $this->assertFalse($project->status);
++        $this->actingAs($user)->put('/admin/portfolio/'.$project->id, [
++            'title' => 'Corrected title', 'website_url' => 'javascript:alert(1)',
++        ])->assertSessionHasErrors('website_url');
++    }
++
++    public function test_image_preparation_requires_approval_and_generates_real_webp_sizes(): void
++    {
++        Storage::fake('public');
++        $image = imagecreatetruecolor(1200, 600);
++        Storage::disk('public')->makeDirectory('portfolio');
++        imagepng($image, Storage::disk('public')->path('portfolio/source.png'));
++        imagedestroy($image);
++        $screenshot = ['source' => 'portfolio/source.png', 'alt' => 'Test screenshot'];
++        config(['portfolio.case_studies.'.$this->slug.'.screenshots' => [$screenshot]]);
++        $this->assertSame(1, $this->artisan('portfolio:prepare-images', ['slug' => $this->slug]));
++        $screenshot['approval_reference'] = 'synthetic test approval';
++        config(['portfolio.case_studies.'.$this->slug.'.screenshots' => [$screenshot]]);
++        $this->assertSame(0, $this->artisan('portfolio:prepare-images', ['slug' => $this->slug]));
++        $files = Storage::disk('public')->files('portfolio/case-studies');
++        $this->assertCount(3, $files);
++        foreach ($files as $file) {
++            $size = getimagesize(Storage::disk('public')->path($file));
++            $this->assertSame('image/webp', $size['mime']);
++            $this->assertSame(2, $size[0] / $size[1]);
++            $this->assertLessThanOrEqual(1200, $size[0]);
++        }
++    }
++}

@@ -43,7 +43,7 @@
                     <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
                     @if($portfolio->image)
                         <div class="mb-2">
-                            <img src="{{ asset($portfolio->image) }}" alt="Portfolio Image" class="h-16 w-16 object-cover rounded">
+                            <img src="{{ asset('storage/'.$portfolio->image) }}" alt="Portfolio Image" class="h-16 w-16 object-cover rounded">
                         </div>
                     @endif
                     <input type="file" name="image" id="image"

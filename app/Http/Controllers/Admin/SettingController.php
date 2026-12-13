@@ -38,6 +38,8 @@ class SettingController extends Controller
             'default_meta_description' => 'nullable|string|max:500',
             'default_meta_keywords' => 'nullable|string|max:500',
             'default_canonical_url' => 'nullable|url',
+            'recaptcha_site_key' => 'nullable|string|max:255',
+            'recaptcha_secret_key' => 'nullable|string|max:255',
         ]);
 
         // Persist each setting

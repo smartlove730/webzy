@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Login/admin pages use noindex response headers and must remain crawlable
+# for search engines to see those directives.
+Disallow: /clear-cache
+
+Sitemap: https://webzy.co.in/sitemap.xml

@@ -23,31 +23,34 @@ use App\Http\Controllers\Admin\DashboardController;
 
 // Front‑facing routes
 // Route::get('/home', [HomeController::class, 'index'])->name('home');
-Route::get('/', fn() => view('front.cinematic'))->name('home');
+Route::get('/', [HomeController::class, 'cinematic'])->name('home');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');
 Route::get('/services', [ServiceController::class, 'index'])->name('services');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
 Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
+Route::get('/portfolio/{slug}/case-study', [PortfolioController::class, 'caseStudy'])->name('portfolio.case-study');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact-us', [ContactController::class, 'submit'])->name('contact.submit');
+Route::post('/contact-us', [ContactController::class, 'submit'])->middleware('throttle:3,10')->name('contact.submit');
+Route::post('/contact-us/verify-otp', [ContactController::class, 'verifyOtp'])->middleware('throttle:5,10')->name('contact.verify_otp.submit');
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 
+Route::get('/terms-of-service', fn() => view('front.terms'))->name('terms');
+Route::get('/privacy-policy', fn() => view('front.privacy'))->name('privacy');
+Route::get('/faqs', fn() => view('front.faqs'))->name('faqs');
+
+// Product redirects
+Route::get('/wapzy', fn() => redirect('https://wapzy.webzy.co.in'));
+Route::get('/invgen', fn() => redirect('https://invoice.webzy.co.in'));
+
 // Legacy auth/welcome compatibility routes
-Route::get('/home', fn () => redirect()->route('home'))->name('home.redirect');
+Route::get('/home', fn () => redirect()->route('home', [], 301))->name('home.redirect');
 Route::get('/register', fn () => redirect()->route('login'))->name('register');
 
-// Sitemap
-Route::get('/sitemap.xml', function () {
-    $pages = \App\Models\Page::all();
-    $services = \App\Models\Service::all();
-    $projects = \App\Models\Portfolio::all();
-    $posts = \App\Models\BlogPost::where('is_published', true)->get();
-    return response()->view('sitemap', compact('pages', 'services', 'projects', 'posts'))
-        ->header('Content-Type', 'text/xml');
-});
+// Sitemap contains only canonical, public URLs.
+Route::get('/sitemap.xml', App\Http\Controllers\Front\SitemapController::class)->name('sitemap');
 
 // Utility: clear all caches (for cPanel deployments without SSH)
 Route::get('/clear-cache', function () {

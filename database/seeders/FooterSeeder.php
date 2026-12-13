@@ -14,7 +14,7 @@ class FooterSeeder extends Seeder
         $company = FooterSection::updateOrCreate(
             ['title' => 'Company'],
             [
-                'content' => '<p>Webzy is a premium web development and digital services agency committed to delivering outstanding results. Based in Panchkula, we serve clients across India and around the world.</p>',
+                'content' => '<p>Webzy is a premium web development and digital services agency committed to delivering outstanding results. Based in Sector 75, Mohali, we serve clients across India and around the world.</p>',
                 'order' => 1,
             ]
         );
@@ -77,7 +77,7 @@ class FooterSeeder extends Seeder
         $contact = FooterSection::updateOrCreate(
             ['title' => 'Contact'],
             [
-                'content' => '<p>Panchkula, Haryana, India<br/>Phone: +91 98765 43210<br/><a href="mailto:info@webzy.co.in">info@webzy.co.in</a></p>',
+                'content' => '<p>Sector 75, Mohali<br/>Phone: +91 98765 43210<br/><a href="mailto:info@webzy.co.in">info@webzy.co.in</a></p>',
                 'order' => 4,
             ]
         );

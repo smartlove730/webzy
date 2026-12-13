@@ -19,6 +19,7 @@ class Portfolio extends Model
         'project_date',
         'location',
         'image',
+        'website_url',
         'short_description',
         'description',
         'meta_title',

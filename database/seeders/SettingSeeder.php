@@ -14,7 +14,7 @@ class SettingSeeder extends Seeder
             ['key' => 'site_tagline', 'value' => 'Transforming your ideas into digital realities'],
             ['key' => 'contact_email', 'value' => 'info@webzy.co.in'],
             ['key' => 'contact_phone', 'value' => '+91 98765 43210'],
-            ['key' => 'address', 'value' => 'Panchkula, Haryana, India'],
+            ['key' => 'address', 'value' => 'Sector 75, Mohali'],
         ];
         foreach ($settings as $setting) {
             Setting::updateOrCreate(

@@ -1,8 +1,5 @@
 @extends('front.layouts.cinematic')
 
-@section('meta_title', $page->meta_title ?? 'About Us')
-@section('meta_description', $page->meta_description ?? '')
-@section('meta_keywords', $page->meta_keywords ?? '')
 
 @section('content')
 
@@ -10,10 +7,10 @@
     <section class="cin-page-hero">
         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
             <span class="cin-section-label">Who We Are</span>
-            <h1 class="cin-page-hero__title text-gradient">{{ $page->title ?? 'About Us' }}</h1>
+            <h1 class="cin-page-hero__title text-gradient">About Webzy</h1>
             <p class="cin-page-hero__desc">
-                We're a team of passionate technologists, designers, and strategists
-                building the future of digital experiences.
+                We are a web design and development agency in India, bringing together
+                custom website development, ecommerce, mobile apps and UI/UX design.
             </p>
             <div class="cin-breadcrumb">
                 <a href="{{ route('home') }}">Home</a>
@@ -73,33 +70,41 @@
                 <div class="cin-divider"></div>
             </div>
 
-            <div class="cin-values-grid cin-stagger-grid">
-                <div class="cin-glass-panel cin-tilt-card cin-stagger-item">
-                    <div class="cin-feature-icon">🎯</div>
+            <div class="cin-values-grid">
+                <div class="cin-glass-panel cin-tilt-card cin-reveal">
+                    <div class="cin-feature-icon">
+                        <x-icon name="precision" size="26" />
+                    </div>
                     <h3 class="cin-feature-title">Precision</h3>
                     <p class="cin-feature-text">
                         Every pixel matters. We obsess over the details that make
                         the difference between good and extraordinary.
                     </p>
                 </div>
-                <div class="cin-glass-panel cin-tilt-card cin-stagger-item">
-                    <div class="cin-feature-icon">🚀</div>
+                <div class="cin-glass-panel cin-tilt-card cin-reveal">
+                    <div class="cin-feature-icon">
+                        <x-icon name="innovation" size="26" />
+                    </div>
                     <h3 class="cin-feature-title">Innovation</h3>
                     <p class="cin-feature-text">
                         We embrace emerging technologies and push boundaries
                         to create solutions that don't exist yet.
                     </p>
                 </div>
-                <div class="cin-glass-panel cin-tilt-card cin-stagger-item">
-                    <div class="cin-feature-icon">🤝</div>
+                <div class="cin-glass-panel cin-tilt-card cin-reveal">
+                    <div class="cin-feature-icon">
+                        <x-icon name="partnership" size="26" />
+                    </div>
                     <h3 class="cin-feature-title">Partnership</h3>
                     <p class="cin-feature-text">
                         Your success is our success. We work as an extension
                         of your team, not just a vendor.
                     </p>
                 </div>
-                <div class="cin-glass-panel cin-tilt-card cin-stagger-item">
-                    <div class="cin-feature-icon">⚡</div>
+                <div class="cin-glass-panel cin-tilt-card cin-reveal">
+                    <div class="cin-feature-icon">
+                        <x-icon name="performance" size="26" />
+                    </div>
                     <h3 class="cin-feature-title">Performance</h3>
                     <p class="cin-feature-text">
                         Fast, accessible, and optimized. We engineer experiences

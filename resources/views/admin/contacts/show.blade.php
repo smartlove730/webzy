@@ -11,6 +11,9 @@
         <h2 class="text-xl font-semibold mb-4">{{ $message->subject }}</h2>
         <p class="mb-2"><strong>Name:</strong> {{ $message->name }}</p>
         <p class="mb-2"><strong>Email:</strong> {{ $message->email }}</p>
+        @if($message->phone)
+        <p class="mb-2"><strong>Phone:</strong> {{ $message->phone }}</p>
+        @endif
         <p class="mb-2"><strong>Received:</strong> {{ $message->created_at->format('d M Y h:i A') }}</p>
         <hr class="my-4">
         <p class="whitespace-pre-line">{{ $message->message }}</p>

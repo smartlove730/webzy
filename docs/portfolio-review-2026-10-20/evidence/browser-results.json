@@ -1,0 +1,286 @@
+{
+  "pages": [
+    {
+      "width": 320,
+      "path": "/portfolio",
+      "status": 200,
+      "title": "Website Design & Development Portfolio | Webzy",
+      "h1": [
+        "Website Design & Development Portfolio"
+      ],
+      "description": "Explore Webzy website design and development projects, ecommerce stores and digital products. See our work and discuss a similar project for your business.",
+      "canonical": "https://webzy.co.in/portfolio",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio/dataflow-saas-analytics-dashboard",
+        "http://127.0.0.1:8765/portfolio/travelverse-luxury-travel-booking-platform",
+        "http://127.0.0.1:8765/portfolio/swiftship-logistics-fleet-management",
+        "http://127.0.0.1:8765/portfolio/luxehomes-luxury-real-estate-marketplace",
+        "http://127.0.0.1:8765/portfolio/solarhive-clean-energy-solutions",
+        "http://127.0.0.1:8765/portfolio/mediflow-healthcare-appointment-platform",
+        "http://127.0.0.1:8765/portfolio/postzy-modern-blog-news-platform",
+        "http://127.0.0.1:8765/portfolio/nexafinance-personal-finance-app",
+        "http://127.0.0.1:8765/portfolio/craftbrew-premium-craft-brewery-store",
+        "http://127.0.0.1:8765/portfolio/learnly-online-education-platform",
+        "http://127.0.0.1:8765/portfolio/arco-studio-architecture-portfolio-website",
+        "http://127.0.0.1:8765/portfolio/petpaw-pet-care-e-commerce-services"
+      ],
+      "errors": []
+    },
+    {
+      "width": 320,
+      "path": "/portfolio/postzy-modern-blog-news-platform",
+      "status": 200,
+      "title": "Postzy – Social Publishing Platform | Webzy Portfolio",
+      "h1": [
+        "Postzy – Social Publishing Platform"
+      ],
+      "description": "Postzy provides tools for planning and scheduling social content. Webzy’s project scope is awaiting verification.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "http://127.0.0.1:8765/contact-us"
+      ],
+      "errors": []
+    },
+    {
+      "width": 320,
+      "path": "/portfolio/postzy-modern-blog-news-platform/case-study",
+      "status": 200,
+      "title": "Postzy Website Development Case Study | Webzy",
+      "h1": [
+        "Postzy Social Publishing Platform: Website Development Case Study"
+      ],
+      "description": "Explore Postzy’s social publishing platform, its Laravel application and content scheduling tools in this Webzy website development case study.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform/case-study",
+      "robots": "noindex, nofollow",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "https://postzy.webzy.co.in/",
+        "http://127.0.0.1:8765/contact-us",
+        "http://127.0.0.1:8765/services/custom-website-development"
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/portfolio",
+      "status": 200,
+      "title": "Website Design & Development Portfolio | Webzy",
+      "h1": [
+        "Website Design & Development Portfolio"
+      ],
+      "description": "Explore Webzy website design and development projects, ecommerce stores and digital products. See our work and discuss a similar project for your business.",
+      "canonical": "https://webzy.co.in/portfolio",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio/dataflow-saas-analytics-dashboard",
+        "http://127.0.0.1:8765/portfolio/travelverse-luxury-travel-booking-platform",
+        "http://127.0.0.1:8765/portfolio/swiftship-logistics-fleet-management",
+        "http://127.0.0.1:8765/portfolio/luxehomes-luxury-real-estate-marketplace",
+        "http://127.0.0.1:8765/portfolio/solarhive-clean-energy-solutions",
+        "http://127.0.0.1:8765/portfolio/mediflow-healthcare-appointment-platform",
+        "http://127.0.0.1:8765/portfolio/postzy-modern-blog-news-platform",
+        "http://127.0.0.1:8765/portfolio/nexafinance-personal-finance-app",
+        "http://127.0.0.1:8765/portfolio/craftbrew-premium-craft-brewery-store",
+        "http://127.0.0.1:8765/portfolio/learnly-online-education-platform",
+        "http://127.0.0.1:8765/portfolio/arco-studio-architecture-portfolio-website",
+        "http://127.0.0.1:8765/portfolio/petpaw-pet-care-e-commerce-services"
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/portfolio/postzy-modern-blog-news-platform",
+      "status": 200,
+      "title": "Postzy – Social Publishing Platform | Webzy Portfolio",
+      "h1": [
+        "Postzy – Social Publishing Platform"
+      ],
+      "description": "Postzy provides tools for planning and scheduling social content. Webzy’s project scope is awaiting verification.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "http://127.0.0.1:8765/contact-us"
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/portfolio/postzy-modern-blog-news-platform/case-study",
+      "status": 200,
+      "title": "Postzy Website Development Case Study | Webzy",
+      "h1": [
+        "Postzy Social Publishing Platform: Website Development Case Study"
+      ],
+      "description": "Explore Postzy’s social publishing platform, its Laravel application and content scheduling tools in this Webzy website development case study.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform/case-study",
+      "robots": "noindex, nofollow",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "https://postzy.webzy.co.in/",
+        "http://127.0.0.1:8765/contact-us",
+        "http://127.0.0.1:8765/services/custom-website-development"
+      ],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/portfolio",
+      "status": 200,
+      "title": "Website Design & Development Portfolio | Webzy",
+      "h1": [
+        "Website Design & Development Portfolio"
+      ],
+      "description": "Explore Webzy website design and development projects, ecommerce stores and digital products. See our work and discuss a similar project for your business.",
+      "canonical": "https://webzy.co.in/portfolio",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio/dataflow-saas-analytics-dashboard",
+        "http://127.0.0.1:8765/portfolio/travelverse-luxury-travel-booking-platform",
+        "http://127.0.0.1:8765/portfolio/swiftship-logistics-fleet-management",
+        "http://127.0.0.1:8765/portfolio/luxehomes-luxury-real-estate-marketplace",
+        "http://127.0.0.1:8765/portfolio/solarhive-clean-energy-solutions",
+        "http://127.0.0.1:8765/portfolio/mediflow-healthcare-appointment-platform",
+        "http://127.0.0.1:8765/portfolio/postzy-modern-blog-news-platform",
+        "http://127.0.0.1:8765/portfolio/nexafinance-personal-finance-app",
+        "http://127.0.0.1:8765/portfolio/craftbrew-premium-craft-brewery-store",
+        "http://127.0.0.1:8765/portfolio/learnly-online-education-platform",
+        "http://127.0.0.1:8765/portfolio/arco-studio-architecture-portfolio-website",
+        "http://127.0.0.1:8765/portfolio/petpaw-pet-care-e-commerce-services"
+      ],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/portfolio/postzy-modern-blog-news-platform",
+      "status": 200,
+      "title": "Postzy – Social Publishing Platform | Webzy Portfolio",
+      "h1": [
+        "Postzy – Social Publishing Platform"
+      ],
+      "description": "Postzy provides tools for planning and scheduling social content. Webzy’s project scope is awaiting verification.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform",
+      "robots": "index, follow, max-image-preview:large",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "http://127.0.0.1:8765/contact-us"
+      ],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/portfolio/postzy-modern-blog-news-platform/case-study",
+      "status": 200,
+      "title": "Postzy Website Development Case Study | Webzy",
+      "h1": [
+        "Postzy Social Publishing Platform: Website Development Case Study"
+      ],
+      "description": "Explore Postzy’s social publishing platform, its Laravel application and content scheduling tools in this Webzy website development case study.",
+      "canonical": "https://webzy.co.in/portfolio/postzy-modern-blog-news-platform/case-study",
+      "robots": "noindex, nofollow",
+      "overflow": false,
+      "brokenImages": [],
+      "links": [
+        "http://127.0.0.1:8765/",
+        "http://127.0.0.1:8765/portfolio",
+        "https://postzy.webzy.co.in/",
+        "http://127.0.0.1:8765/contact-us",
+        "http://127.0.0.1:8765/services/custom-website-development"
+      ],
+      "errors": []
+    }
+  ],
+  "links": [
+    {
+      "url": "http://127.0.0.1:8765/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/dataflow-saas-analytics-dashboard",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/travelverse-luxury-travel-booking-platform",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/swiftship-logistics-fleet-management",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/luxehomes-luxury-real-estate-marketplace",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/solarhive-clean-energy-solutions",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/mediflow-healthcare-appointment-platform",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/postzy-modern-blog-news-platform",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/nexafinance-personal-finance-app",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/craftbrew-premium-craft-brewery-store",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/learnly-online-education-platform",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/arco-studio-architecture-portfolio-website",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio/petpaw-pet-care-e-commerce-services",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/portfolio",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/contact-us",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8765/services/custom-website-development",
+      "status": 200
+    }
+  ]
+}

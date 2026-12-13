@@ -1,8 +1,5 @@
 @extends('front.layouts.cinematic')
 
-@section('meta_title', optional($page)->meta_title ?? 'Our Services')
-@section('meta_description', optional($page)->meta_description ?? '')
-@section('meta_keywords', optional($page)->meta_keywords ?? '')
 
 @section('content')
 
@@ -10,7 +7,7 @@
     <section class="cin-page-hero">
         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
             <span class="cin-section-label">What We Offer</span>
-            <h1 class="cin-page-hero__title text-gradient">{{ optional($page)->title ?? 'Our Services' }}</h1>
+            <h1 class="cin-page-hero__title text-gradient">Web Design & Development Services</h1>
             <p class="cin-page-hero__desc">
                 @if(optional($page)->content)
                     {!! strip_tags($page->content) !!}
@@ -35,12 +32,12 @@
                     <div class="cin-service-card cin-stagger-item">
                         <div class="cin-glass-panel cin-tilt-card">
                             <div class="cin-feature-icon">
-                                <i class="fa {{ $service->icon ?? 'fa-cube' }}"></i>
+                                <x-icon :name="$service->slug" size="26" />
                             </div>
-                            <h3 class="cin-feature-title">{{ $service->title }}</h3>
+                            <h2 class="cin-feature-title">{{ config('seo.services.'.$service->slug.'.heading', $service->title) }}</h2>
                             <p class="cin-feature-text">{{ $service->short_description }}</p>
                             <a href="{{ route('services.show', $service->slug) }}" class="cin-service-link">
-                                Learn More <i class="fa fa-arrow-right"></i>
+                                Explore {{ $service->title }} <i class="fa fa-arrow-right"></i>
                             </a>
                         </div>
                     </div>

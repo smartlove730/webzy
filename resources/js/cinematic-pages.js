@@ -62,17 +62,57 @@ function initCursorGlow() {
 function initHeaderScroll() {
     const header = document.querySelector('.header');
     if (!header) return;
-    window.addEventListener('scroll', () => {
-        header.classList.toggle('scrolled', window.scrollY > 60);
-    }, { passive: true });
+    const check = () => header.classList.toggle('scrolled', window.scrollY > 30);
+    window.addEventListener('scroll', check, { passive: true });
+    check();
 }
 
 function initMobileNav() {
     const toggle = document.querySelector('.mobile-toggle');
     const nav = document.querySelector('.mobile-nav');
-    if (toggle && nav) {
-        toggle.addEventListener('click', () => nav.classList.toggle('open'));
-    }
+    const backdrop = document.querySelector('.mobile-nav-backdrop');
+    if (!toggle || !nav) return;
+
+    const closeNav = () => {
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        nav.classList.remove('open');
+        nav.setAttribute('aria-hidden', 'true');
+        if (backdrop) {
+            backdrop.classList.remove('open');
+            backdrop.setAttribute('aria-hidden', 'true');
+        }
+        document.body.style.overflow = '';
+    };
+
+    const openNav = () => {
+        toggle.classList.add('open');
+        toggle.setAttribute('aria-expanded', 'true');
+        nav.classList.add('open');
+        nav.setAttribute('aria-hidden', 'false');
+        if (backdrop) {
+            backdrop.classList.add('open');
+            backdrop.setAttribute('aria-hidden', 'false');
+        }
+        document.body.style.overflow = 'hidden';
+    };
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (nav.classList.contains('open')) {
+            closeNav();
+        } else {
+            openNav();
+        }
+    });
+
+    if (backdrop) backdrop.addEventListener('click', closeNav);
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav.classList.contains('open')) closeNav();
+    });
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 992 && nav.classList.contains('open')) closeNav();
+    });
 }
 
 // ═══════════════════════════════════════════
@@ -106,7 +146,7 @@ function initScrollReveals() {
             scrollTrigger: {
                 trigger: el,
                 start: 'top 88%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none none none',
             },
         });
     });
@@ -119,7 +159,7 @@ function initScrollReveals() {
             scrollTrigger: {
                 trigger: el,
                 start: 'top 85%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none none none',
             },
         });
     });
@@ -132,7 +172,7 @@ function initScrollReveals() {
             scrollTrigger: {
                 trigger: el,
                 start: 'top 85%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none none none',
             },
         });
     });
@@ -145,7 +185,7 @@ function initScrollReveals() {
             scrollTrigger: {
                 trigger: el,
                 start: 'top 88%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none none none',
             },
         });
     });
@@ -228,18 +268,28 @@ function initStaggerGrids() {
         const children = grid.querySelectorAll('.cin-stagger-item');
         if (!children.length) return;
 
-        gsap.from(children, {
-            y: 80,
-            opacity: 0,
-            scale: 0.95,
-            duration: 1,
-            ease: 'power3.out',
-            stagger: 0.12,
-            scrollTrigger: {
-                trigger: grid,
-                start: 'top 85%',
-                toggleActions: 'play none none reverse',
-            },
+        // Set all cards invisible at start
+        gsap.set(children, { opacity: 0, y: 60, scale: 0.97 });
+
+        // Each card gets its own scroll trigger — fires when the card itself enters view.
+        // This prevents later-column cards from being stuck at opacity 0 when the
+        // trigger fires on the grid top before those cards are in view.
+        children.forEach((card, i) => {
+            ScrollTrigger.create({
+                trigger: card,
+                start: 'top 88%',
+                once: true,
+                onEnter: () => {
+                    gsap.to(card, {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 0.9,
+                        ease: 'power3.out',
+                        delay: (i % 3) * 0.08, // slight stagger per column only
+                    });
+                },
+            });
         });
     });
 }

@@ -1,0 +1,98 @@
+[
+  {
+    "id": 8,
+    "name": "Postzy \u2013 Modern Blog & News Platform",
+    "url": "https://postzy.webzy.co.in",
+    "response": "200\thttps://postzy.webzy.co.in/",
+    "error": "",
+    "title": "Postzy - Social Publishing Platform"
+  },
+  {
+    "id": 9,
+    "name": "LuxeHomes \u2013 Luxury Real Estate Marketplace",
+    "url": "https://www.nobroker.in",
+    "response": "200\thttps://www.nobroker.in/",
+    "error": "",
+    "title": "Flats, Houses, Apartments for Rent, Buy, Sale Without Brokerage in India"
+  },
+  {
+    "id": 10,
+    "name": "DataFlow \u2013 SaaS Analytics Dashboard",
+    "url": "https://mixpanel.com",
+    "response": "200\thttps://mixpanel.com/home/",
+    "error": "",
+    "title": "Product Intelligence Platform for the AI Era | Mixpanel"
+  },
+  {
+    "id": 11,
+    "name": "CraftBrew \u2013 Premium Craft Brewery Store",
+    "url": "https://urbantheka.in/",
+    "response": "200\thttps://urbantheka.in/",
+    "error": "",
+    "title": "Urban Theka, Punjabi Streetwear Brand India"
+  },
+  {
+    "id": 12,
+    "name": "MediFlow \u2013 Healthcare Appointment Platform",
+    "url": "https://www.practo.com",
+    "response": "200\thttps://www.practo.com/",
+    "error": "",
+    "title": "Practo | Video Consultation with Doctors, Book Doctor Appointments, Order Medicine, Diagnostic Tests"
+  },
+  {
+    "id": 13,
+    "name": "Learnly \u2013 Online Education Platform",
+    "url": "https://www.onlineeducation.com/",
+    "response": "200\thttps://www.onlineeducation.com/",
+    "error": "",
+    "title": "OnlineEducation.com - Research Accredited Online Degree Programs"
+  },
+  {
+    "id": 14,
+    "name": "SwiftShip \u2013 Logistics & Fleet Management",
+    "url": "https://www.cglindia.net/",
+    "response": "200\thttps://www.cglindia.net/",
+    "error": "",
+    "title": "CGL"
+  },
+  {
+    "id": 15,
+    "name": "Arco Studio \u2013 Architecture Portfolio Website",
+    "url": "https://www.riotarchitecture.com",
+    "response": "000\thttps://www.riotarchitecture.com/",
+    "error": "curl: (6) Could not resolve host: www.riotarchitecture.com",
+    "title": null
+  },
+  {
+    "id": 16,
+    "name": "NexaFinance \u2013 Personal Finance App",
+    "url": "https://www.tiaa.org/public/invest/services/wealth-management",
+    "response": "200\thttps://www.tiaa.org/public/invest/services/wealth-management",
+    "error": "",
+    "title": "Personal Wealth Planning &amp; Wealth Management Services | TIAA"
+  },
+  {
+    "id": 17,
+    "name": "PetPaw \u2013 Pet Care E-Commerce & Services",
+    "url": "https://www.supertails.com",
+    "response": "200\thttps://supertails.com/",
+    "error": "",
+    "title": "Online Pet Store, Shop Pet Supplies and Products: Supertails"
+  },
+  {
+    "id": 18,
+    "name": "SolarHive \u2013 Clean Energy Solutions",
+    "url": "https://www.cleanmax.com",
+    "response": "200\thttps://www.cleanmax.com/",
+    "error": "",
+    "title": "Powering Your Net-Zero Journey"
+  },
+  {
+    "id": 19,
+    "name": "TravelVerse \u2013 Luxury Travel Booking Platform",
+    "url": "https://www.setsail.tours",
+    "response": "200\thttps://setsail.tours/",
+    "error": "",
+    "title": "Set Sail Tours \u2013 AI Travel Planner, Holiday Packages &amp; Global Tour Deals 2026"
+  }
+]

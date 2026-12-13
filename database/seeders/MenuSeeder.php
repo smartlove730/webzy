@@ -31,5 +31,27 @@ class MenuSeeder extends Seeder
                 array_merge($item, ['menu_id' => $menu->id, 'parent_id' => null])
             );
         }
+
+        $products = MenuItem::updateOrCreate(
+            ['menu_id' => $menu->id, 'title' => 'Products'],
+            ['menu_id' => $menu->id, 'parent_id' => null, 'url' => '#', 'order' => 7]
+        );
+
+        MenuItem::where('menu_id', $menu->id)
+            ->where('parent_id', $products->id)
+            ->where('title', 'Postzy')
+            ->delete();
+
+        $productItems = [
+            ['title' => 'Wapzy', 'url' => 'https://wapzy.webzy.co.in', 'order' => 1],
+            ['title' => 'Invgen', 'url' => '/invgen', 'order' => 2],
+        ];
+
+        foreach ($productItems as $item) {
+            MenuItem::updateOrCreate(
+                ['menu_id' => $menu->id, 'parent_id' => $products->id, 'title' => $item['title']],
+                array_merge($item, ['menu_id' => $menu->id, 'parent_id' => $products->id])
+            );
+        }
     }
 }

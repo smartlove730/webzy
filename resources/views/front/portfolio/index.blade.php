@@ -1,8 +1,5 @@
 @extends('front.layouts.cinematic')
 
-@section('meta_title', optional($page)->meta_title ?? 'Portfolio')
-@section('meta_description', optional($page)->meta_description ?? '')
-@section('meta_keywords', optional($page)->meta_keywords ?? '')
 
 @section('content')
 
@@ -10,7 +7,7 @@
     <section class="cin-page-hero">
         <div class="container" style="display:flex;flex-direction:column;align-items:center;">
             <span class="cin-section-label">Our Work</span>
-            <h1 class="cin-page-hero__title text-gradient">{{ optional($page)->title ?? 'Portfolio' }}</h1>
+            <h1 class="cin-page-hero__title text-gradient">Website Design & Development Portfolio</h1>
             <p class="cin-page-hero__desc">
                 @if(optional($page)->content)
                     {!! strip_tags($page->content) !!}
@@ -35,22 +32,30 @@
                     <div class="cin-portfolio-card cin-stagger-item">
                         @if($project->image)
                             <div style="overflow:hidden;">
-                                <img src="{{ asset('storage/'.$project->image) }}"
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/'.$project->image) }}"
                                     alt="{{ $project->title }}"
                                     class="cin-portfolio-card__img">
                             </div>
                         @else
                             <div style="height:220px;background:linear-gradient(135deg,rgba(79,70,229,0.15),rgba(6,182,212,0.1));display:flex;align-items:center;justify-content:center;">
-                                <span style="font-size:3rem;opacity:0.3;">✦</span>
+                                <span style="opacity:0.35;color:var(--secondary);"><x-icon name="cube-3d" size="44" /></span>
                             </div>
                         @endif
                         <div class="cin-portfolio-card__body">
                             <span class="cin-portfolio-card__category">{{ $project->category ?? 'Project' }}</span>
                             <h3 class="cin-portfolio-card__title">{{ $project->title }}</h3>
                             <p class="cin-portfolio-card__text">{{ $project->short_description }}</p>
-                            <a href="{{ route('portfolio.show', $project->slug) }}" class="cin-service-link">
-                                View Project <i class="fa fa-arrow-right"></i>
-                            </a>
+                            @if($project->slug === 'postzy-modern-blog-news-platform')
+                                <a href="{{ route('portfolio.case-study', $project->slug) }}"
+                                   class="cin-service-link">
+                                    View Case Study <i class="fa fa-arrow-right"></i>
+                                </a>
+                            @else
+                                <a href="{{ route('portfolio.show', $project->slug) }}"
+                                   class="cin-service-link">
+                                    View Project <i class="fa fa-arrow-right"></i>
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach

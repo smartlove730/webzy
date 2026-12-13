@@ -8,19 +8,19 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/cinematic.css',
                 'resources/js/app.js',
-                'resources/js/cinematic-canvas.js',
+                'resources/css/home-story.css',
+                'resources/js/home-story.js',
                 'resources/js/cinematic-pages.js',
             ],
             refresh: true,
         }),
     ],
 
-    // ── Performance: tree-shake Three.js in production ──
+    // Share GSAP across the independently loaded homepage and inner-page engines.
     build: {
         rollupOptions: {
             output: {
                 manualChunks: {
-                    three: ['three'],
                     gsap: ['gsap'],
                 },
             },

@@ -1,31 +1,66 @@
-@extends('front.layouts.app')
+@extends('front.layouts.cinematic')
 
-@section('meta_title', $project->meta_title)
-@section('meta_description', $project->meta_description)
-@section('meta_keywords', $project->meta_keywords)
-@section('meta_type', 'article')
-@section('meta_image', asset('storage/'.$project->image))
-@section('canonical', url('/portfolio/'.$project->slug))
 
 @section('content')
-<section class="bg-gray-100 py-16">
-    <div class="container mx-auto px-6 max-w-4xl">
-        <h1 class="text-4xl font-extrabold text-gray-800 mb-4">{{ $project->title }}</h1>
-        <div class="text-sm text-gray-500 mb-6 flex flex-wrap space-y-2 md:space-y-0 md:space-x-4">
-            <span><strong>Client:</strong> {{ $project->client_name }}</span>
-            <span><strong>Category:</strong> {{ $project->category }}</span>
-            <span><strong>Date:</strong> {{ \Carbon\Carbon::parse($project->project_date)->format('F d, Y') }}</span>
-            <span><strong>Location:</strong> {{ $project->location }}</span>
+
+    {{-- ══ PAGE HERO ══ --}}
+    <section class="cin-page-hero">
+        <div class="container" style="display:flex;flex-direction:column;align-items:center;">
+            <span class="cin-section-label">{{ $project->category ?? 'Project' }}</span>
+            <h1 class="cin-page-hero__title text-gradient">{{ $project->title }}</h1>
+            <div class="cin-breadcrumb">
+                <a href="{{ route('home') }}">Home</a>
+                <span>/</span>
+                <a href="{{ route('portfolio') }}">Portfolio</a>
+                <span>/</span>
+                <span>{{ $project->title }}</span>
+            </div>
         </div>
-        @if($project->image)
-            <img src="{{ asset('storage/'.$project->image) }}" alt="{{ $project->title }}" class="w-full h-64 object-cover rounded mb-6">
-        @endif
-        <div class="text-gray-700 leading-relaxed space-y-4">
-            {!! $project->description !!}
+    </section>
+
+    {{-- ══ PROJECT DETAIL ══ --}}
+    <section class="cin-page-section">
+        <div class="container" style="max-width:900px;margin:0 auto;">
+            <div class="form-glass" style="border-radius:24px;">
+
+                {{-- Project Meta --}}
+                <div class="cin-project-detail__meta">
+                    @if($project->client_name)
+                        <span><strong>Client:</strong> {{ $project->client_name }}</span>
+                    @endif
+                    @if($project->category)
+                        <span><strong>Category:</strong> {{ $project->category }}</span>
+                    @endif
+                    @if($project->project_date)
+                        <span><strong>Date:</strong> {{ \Carbon\Carbon::parse($project->project_date)->format('F d, Y') }}</span>
+                    @endif
+                    @if($project->location)
+                        <span><strong>Location:</strong> {{ $project->location }}</span>
+                    @endif
+                </div>
+
+                {{-- Project Image --}}
+                @if($project->image)
+                    <div style="margin-bottom:2rem;border-radius:16px;overflow:hidden;">
+                        <img src="{{ asset('storage/'.$project->image) }}"
+                             alt="{{ $project->title }} – {{ $project->category }} project screenshot"
+                             style="width:100%;height:320px;object-fit:cover;display:block;">
+                    </div>
+                @endif
+
+                {{-- Project Description --}}
+                <div style="color:var(--text-muted);font-size:1.05rem;line-height:1.9;">
+                    {!! $project->description !!}
+                </div>
+
+                {{-- CTA --}}
+                <div style="margin-top:3rem;text-align:center;">
+                    <a href="{{ route('contact') }}" class="btn btn-primary">
+                        Start a Similar Project <i class="fa fa-arrow-right" style="margin-left:0.5rem;"></i>
+                    </a>
+                </div>
+            </div>
         </div>
-        <div class="mt-10">
-            <a href="{{ url('/contact-us') }}" class="btn-primary px-5 py-3 rounded">Start a Similar Project</a>
-        </div>
-    </div>
-</section>
+    </section>
+
 @endsection
