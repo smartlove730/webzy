@@ -14,7 +14,7 @@ class FooterSeeder extends Seeder
         $company = FooterSection::updateOrCreate(
             ['title' => 'Company'],
             [
-                'content' => '<p>Webzy is a premium web development and digital services agency committed to delivering outstanding results. Based in Sector 75, Mohali, we serve clients across India and around the world.</p>',
+                'content' => '<p>Webzy is a premium web development and digital services agency committed to delivering outstanding results. We serve clients across India and around the world.</p>',
                 'order' => 1,
             ]
         );
@@ -39,12 +39,12 @@ class FooterSeeder extends Seeder
             ]
         );
         $serviceLinks = [
-            ['title' => 'Web Development', 'url' => '/services#custom-website-development', 'order' => 1],
-            ['title' => 'E‑commerce', 'url' => '/services#e-commerce-solutions', 'order' => 2],
-            ['title' => 'Mobile Apps', 'url' => '/services#mobile-app-development', 'order' => 3],
-            ['title' => 'UI/UX Design', 'url' => '/services#ui-ux-design', 'order' => 4],
-            ['title' => 'CMS', 'url' => '/services#content-management-systems', 'order' => 5],
-            ['title' => 'SEO & Marketing', 'url' => '/services#seo-and-digital-marketing', 'order' => 6],
+            ['title' => 'Web Development', 'url' => '/services/custom-website-development', 'order' => 1],
+            ['title' => 'E‑commerce', 'url' => '/services/ecommerce-solutions', 'order' => 2],
+            ['title' => 'Mobile Apps', 'url' => '/services/mobile-app-development', 'order' => 3],
+            ['title' => 'UI/UX Design', 'url' => '/services/uiux-design', 'order' => 4],
+            ['title' => 'CMS', 'url' => '/services/content-management-systems', 'order' => 5],
+            ['title' => 'SEO & Marketing', 'url' => '/services/seo-digital-marketing', 'order' => 6],
         ];
         foreach ($serviceLinks as $link) {
             FooterLink::updateOrCreate(
@@ -74,10 +74,10 @@ class FooterSeeder extends Seeder
         }
 
         // Contact section
-        $contact = FooterSection::updateOrCreate(
+        FooterSection::updateOrCreate(
             ['title' => 'Contact'],
             [
-                'content' => '<p>Sector 75, Mohali<br/>Phone: +91 98765 43210<br/><a href="mailto:info@webzy.co.in">info@webzy.co.in</a></p>',
+                'content' => null,
                 'order' => 4,
             ]
         );

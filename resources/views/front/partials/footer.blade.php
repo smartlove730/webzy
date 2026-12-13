@@ -3,6 +3,7 @@
     use App\Models\SocialLink;
     use App\Models\Setting;
     use App\Models\ThemeSetting;
+    use App\Support\FooterContent;
     $footerSections = FooterSection::with('links')->orderBy('order')->get();
     $socialLinks = SocialLink::orderBy('platform')->get();
     $settings = $settings ?? Setting::pluck('value', 'key')->toArray();
@@ -12,8 +13,9 @@
 <footer class="footer">
     <div class="container footer-grid">
         @foreach($footerSections as $section)
+            @php($sectionKey = strtolower(trim($section->title)))
             <div class="footer-col">
-                @if($loop->first && in_array(strtolower($section->title), ['company', 'webzy']))
+                @if($loop->first && in_array($sectionKey, ['company', 'webzy'], true))
                     <a href="{{ route('home') }}" class="footer-brand" aria-label="{{ $settings['site_title'] ?? config('app.name', 'Webzy') }}">
                         @if($theme && $theme->logo_path)
                             <img src="{{ ($homepageLogo ?? asset('storage/'.$theme->logo_path)) }}"
@@ -32,15 +34,17 @@
                 @else
                     <h4>{{ $section->title }}</h4>
                 @endif
-                @if(strtolower($section->title) === 'contact')
+                @if($sectionKey === 'contact')
                     <p>
-                        {{ $settings['address'] ?? '' }}<br/>
+                        @if(filled($settings['address'] ?? null))
+                            {{ $settings['address'] }}<br/>
+                        @endif
                         Phone: <a href="tel:{{ $settings['contact_phone'] ?? '' }}">{{ $settings['contact_phone'] ?? '' }}</a><br/>
                         Email: <a href="mailto:{{ $settings['contact_email'] ?? '' }}">{{ $settings['contact_email'] ?? '' }}</a>
                     </p>
                 @elseif($section->content)
                     <div>
-                        {!! $section->content !!}
+                        {!! in_array($sectionKey, ['company', 'webzy'], true) ? FooterContent::companyDescription($section->content) : $section->content !!}
                     </div>
                 @endif
                 @if($section->links->count())
@@ -48,7 +52,7 @@
                         @foreach($section->links as $link)
                             {{-- The seeded Careers link has no public page yet. --}}
                             @continue(in_array($link->url, ['careers', '/careers', url('/careers')], true) && !\Illuminate\Support\Facades\Route::has('careers'))
-                            <a href="{{ url($link->url) }}">{{ $link->title }}</a>
+                            <a href="{{ url($sectionKey === 'services' ? FooterContent::serviceLink($link->url) : $link->url) }}">{{ $link->title }}</a>
                         @endforeach
                     </div>
                 @endif

@@ -21,7 +21,7 @@ class PortfolioSeeder extends Seeder
                 'website_url'       => 'https://postzy.webzy.co.in',
                 'short_description' => 'A sleek, feature‑rich blog and news platform built for creators and publishers who want speed, SEO, and style.',
                 'description'       => '<p>Postzy is a fully‑featured blogging and digital news platform developed entirely by Webzy. The platform offers multi‑category article management, a rich‑text editor, automated SEO meta generation, social sharing integrations, and a lightning‑fast reading experience.</p><p>Built with Laravel on the back end and a cinematic, dark‑mode front end, Postzy sets the standard for modern publishing in the Indian market.</p>',
-                'meta_title'        => 'Postzy Website Development Case Study | Webzy',
+                'meta_title'        => 'Postzy – Blog & News Platform | Webzy Portfolio',
                 'meta_description'  => 'See how Webzy designed and developed Postzy, a modern blog and news platform built with Laravel, featuring dark-mode UI, automated SEO, and a custom CMS.',
                 'meta_keywords'     => 'blog platform, news website, Laravel blog, Postzy, Webzy',
                 'status'            => true,

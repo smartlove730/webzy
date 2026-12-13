@@ -32,6 +32,11 @@ class Seo
             : config('seo.pages.'.$slug, []);
         $title = self::text($record?->meta_title ?: ($defaults['title'] ?? (($record?->title ?? 'Webzy').' | Webzy')));
         $description = self::text($record?->meta_description ?: ($defaults['description'] ?? ($record?->short_description ?: $record?->description ?: $record?->content ?: config('seo.pages.home.description'))));
+        if ($route === 'portfolio.case-study' && $record) {
+            $caseStudy = config('seo.case_studies.'.$record->slug, []);
+            $title = self::text($caseStudy['title'] ?? ($record->title.' Case Study | Webzy'));
+            $description = self::text($caseStudy['description'] ?? ('A Webzy development case study: '.$description));
+        }
         $query = [];
         $filtered = false;
         if (in_array($route, ['services', 'portfolio', 'blog'], true)) {

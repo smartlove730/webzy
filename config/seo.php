@@ -1,6 +1,6 @@
 <?php
 
-// Research and page intent mapping: docs/seo-research.md. CMS metadata takes precedence.
+// Research and page intent mapping: docs/seo-research.md. CMS metadata takes precedence except for standalone case studies.
 return [
     'url' => 'https://webzy.co.in',
     'pages' => [
@@ -39,6 +39,12 @@ return [
         'terms-of-service' => [
             'title' => 'Terms of Service | Webzy',
             'description' => 'Read the terms that apply to using the Webzy website and engaging our web development, design and digital services.',
+        ],
+    ],
+    'case_studies' => [
+        'postzy-modern-blog-news-platform' => [
+            'title' => 'Postzy Blog Platform: Development Case Study | Webzy',
+            'description' => 'Explore how Webzy built an editorial CMS for Postzy, including article categories, SEO metadata, social sharing and newsletter subscriptions.',
         ],
     ],
     'services' => [
