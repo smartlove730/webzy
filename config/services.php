@@ -17,6 +17,8 @@ return [
 
     'instagram_feed' => [
         'token' => env('WEBZY_INSTAGRAM_ACCESS_TOKEN'),
+        'facebook_page_token' => env('WEBZY_FACEBOOK_PAGE_ACCESS_TOKEN'),
+        'facebook_page_id' => env('WEBZY_FACEBOOK_PAGE_ID', '781692151704535'),
         'version' => env('WEBZY_INSTAGRAM_API_VERSION', 'v26.0'),
     ],
 
