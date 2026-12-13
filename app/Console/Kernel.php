@@ -17,7 +17,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('instagram:sync-webzy')->hourly()->withoutOverlapping(10)
+            ->when(fn () => filled(config('services.instagram_feed.token')));
     }
 
     /**

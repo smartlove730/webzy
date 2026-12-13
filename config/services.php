@@ -15,6 +15,11 @@ return [
     |
     */
 
+    'instagram_feed' => [
+        'token' => env('WEBZY_INSTAGRAM_ACCESS_TOKEN'),
+        'version' => env('WEBZY_INSTAGRAM_API_VERSION', 'v26.0'),
+    ],
+
     'openai' => [
         // Your OpenAI API key used for generating blog content. Set this in your .env file.
         'key' => env('OPENAI_API_KEY'),
