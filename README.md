@@ -103,3 +103,11 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+### Homepage Instagram feed
+
+1. In the hosting secret settings (or server-only `.env`), set `WEBZY_INSTAGRAM_ACCESS_TOKEN` to an Instagram User access token for the **@webzyllc professional account**, authorized with Meta's **Instagram API with Instagram Login** and `instagram_business_basic`. Do not use the Wapzy account or include the token in Vite variables, Git or the browser.
+2. Keep `WEBZY_INSTAGRAM_API_VERSION` set to a supported version for your Meta app. After rebuilding the Laravel config cache, run `php artisan instagram:sync-webzy` once to populate the feed.
+3. Run Laravel's scheduler every minute on the host (`php artisan schedule:run`); the feed sync is scheduled hourly. Keep `storage/app` private and persistent across deployments. Rotate or refresh the Meta token before it expires.
+
+The homepage reads a private snapshot only; it never calls Instagram on a visitor's request. A failed sync retains the prior snapshot. If there is no snapshot newer than 48 hours, the section shows a profile link rather than broken or sample posts. With fewer than 40 posts, it shows the available posts, without inventing entries.

@@ -9,6 +9,7 @@ use App\Models\Section;
 use App\Models\Service;
 use App\Models\Portfolio;
 use App\Models\BlogPost;
+use App\Support\InstagramFeed;
 
 /**
  * Controller responsible for rendering the public home page and assembling
@@ -18,12 +19,14 @@ use App\Models\BlogPost;
  */
 class HomeController extends Controller
 {
-    public function cinematic(): View
+    public function cinematic(InstagramFeed $feed): View
     {
         $page = Page::where('slug', 'home')->first();
         $services = Service::where('status', true)->orderBy('id')->get();
 
-        return view('front.cinematic', compact('page', 'services'));
+        $instagramRows = array_chunk($feed->posts(), 20);
+
+        return view('front.cinematic', compact('page', 'services', 'instagramRows'));
     }
 
     /**

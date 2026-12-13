@@ -96,6 +96,7 @@
                 @endforeach
             </div>
         </section>
+        @include('front.homepage.instagram')
     </main>
     @include('front.partials.footer')
     <nav class="story-index" aria-label="Homepage chapters">
