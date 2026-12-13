@@ -106,8 +106,12 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ### Homepage Instagram feed
 
-1. In the hosting secret settings (or server-only `.env`), set `WEBZY_INSTAGRAM_ACCESS_TOKEN` to an Instagram User access token for the **@webzyllc professional account**, authorized with Meta's **Instagram API with Instagram Login** and `instagram_business_basic`. Do not use the Wapzy account or include the token in Vite variables, Git or the browser.
-2. Keep `WEBZY_INSTAGRAM_API_VERSION` set to a supported version for your Meta app. After rebuilding the Laravel config cache, run `php artisan instagram:sync-webzy` once to populate the feed.
-3. Run Laravel's scheduler every minute on the host (`php artisan schedule:run`); the feed sync is scheduled hourly. Keep `storage/app` private and persistent across deployments. Rotate or refresh the Meta token before it expires.
+Use the dedicated **Webzy Website Feed** Meta app, not the Wapi app. On recent Meta apps, choose **Instagram API with Facebook Login**, not Unified Login. The feed does not need ads, messages, comments, publishing, or a webhook.
 
-The homepage reads a private snapshot only; it never calls Instagram on a visitor's request. A failed sync retains the prior snapshot. If there is no snapshot newer than 48 hours, the section shows a profile link rather than broken or sample posts. With fewer than 40 posts, it shows the available posts, without inventing entries.
+1. In [Meta Graph API Explorer](https://developers.facebook.com/tools/explorer/), select **Webzy Website Feed**. Generate a Facebook User access token with `instagram_basic`, `pages_read_engagement`, and `pages_show_list` (to look up the linked Webzy Page). Select only the Webzy Page and @webzyllc if Meta asks which assets to share. Do not select a bundled permissions set or the Unified Login template.
+2. In the Explorer, use the user token to GET `781692151704535?fields=id,name,access_token,instagram_business_account{id,username}`. Confirm the result is the Webzy Facebook Page and its linked Instagram username is `webzyllc`. Save **that Page's** `access_token` in hosting secrets or server-only `.env` as `WEBZY_FACEBOOK_PAGE_ACCESS_TOKEN`. Never save the Facebook user token here or send any token in chat. Check the lifetime in Meta's Access Token Debugger; use a Page token derived from a long-lived user token for ongoing operation.
+3. From the deployed Laravel project, run `php artisan config:cache` followed by `php artisan instagram:sync-webzy`. It should report the number of saved posts. Run Laravel's scheduler every minute (`php artisan schedule:run`); the feed refreshes hourly.
+
+The website verifies that the token represents the configured Webzy Facebook Page (set `WEBZY_FACEBOOK_PAGE_ID` only if that Page changes) and refuses to sync an account other than @webzyllc. Existing Instagram Login integrations can still use `WEBZY_INSTAGRAM_ACCESS_TOKEN` if the Facebook Page token is not set. Only the Page token takes precedence if both are present; the sync fails closed if it is wrong.
+
+Keep `storage/app` private and persistent. The homepage never calls Meta directly. A failed sync retains the last good snapshot; if none is available from the past 48 hours, the section shows a profile link instead of broken or sample posts.

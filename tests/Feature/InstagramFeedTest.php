@@ -49,7 +49,7 @@ class InstagramFeedTest extends TestCase
     {
         Http::preventStrayRequests();
         Http::fake([
-            'graph.instagram.com/*/me?*' => Http::response(['id' => '12345', 'username' => 'webzyllc']),
+            'graph.instagram.com/*/me?*' => Http::response(['data' => [['user_id' => '12345', 'username' => 'webzyllc']]]),
             'graph.instagram.com/*/12345/media?*' => Http::sequence()
                 ->push(['data' => array_map($this->media(...), range(24, 45)), 'paging' => [
                     'next' => 'https://not-the-api.example/?access_token=ignored',
@@ -97,6 +97,48 @@ class InstagramFeedTest extends TestCase
         $this->assertSame(1, Artisan::call('instagram:sync-webzy'));
         $this->assertSame('previous snapshot', app(InstagramFeed::class)->posts()[0]['caption']);
         Http::assertSentCount(3);
+    }
+
+    public function test_facebook_page_token_reads_only_the_linked_webzy_profile_and_media(): void
+    {
+        config([
+            'services.instagram_feed.facebook_page_token' => 'test-only-page-token',
+            'services.instagram_feed.facebook_page_id' => '781692151704535',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake([
+            'graph.facebook.com/*/me?*' => Http::response([
+                'id' => '781692151704535',
+                'instagram_business_account' => ['id' => '17841425834751233', 'username' => 'webzyllc'],
+            ]),
+            'graph.facebook.com/*/17841425834751233/media?*' => Http::response(['data' => [$this->media(1)]]),
+        ]);
+
+        $this->assertSame(0, Artisan::call('instagram:sync-webzy'));
+        $this->assertSame('Caption 1', app(InstagramFeed::class)->posts()[0]['caption']);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), 'graph.facebook.com') &&
+            $request->hasHeader('Authorization', 'Bearer test-only-page-token')
+        );
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('Caption 1', $html);
+        $this->assertStringNotContainsString('test-only-page-token', $html);
+    }
+
+    public function test_facebook_token_from_another_page_or_account_does_not_reach_media(): void
+    {
+        config(['services.instagram_feed.facebook_page_token' => 'test-only-page-token']);
+        Http::preventStrayRequests();
+        Http::fake(['graph.facebook.com/*/me?*' => Http::sequence()
+            ->push(['id' => '99', 'instagram_business_account' => ['id' => '123', 'username' => 'webzyllc']])
+            ->push(['id' => '781692151704535', 'instagram_business_account' => ['id' => '123', 'username' => 'wapzy.webzy']]),
+        ]);
+
+        $this->assertSame(1, Artisan::call('instagram:sync-webzy'));
+        $this->assertSame(1, Artisan::call('instagram:sync-webzy'));
+        $this->assertSame([], app(InstagramFeed::class)->posts());
+        Http::assertSentCount(2);
     }
 
     public function test_homepage_falls_back_to_profile_when_snapshot_is_unavailable(): void

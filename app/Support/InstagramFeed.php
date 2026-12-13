@@ -26,7 +26,7 @@ class InstagramFeed
         return is_array($posts) ? array_slice($posts, 0, 40) : [];
     }
 
-    public function sync(string $token): int
+    public function sync(string $token, bool $facebook = false): int
     {
         $version = config('services.instagram_feed.version');
         if (!is_string($version) || !preg_match('/^v[0-9]+\.0$/D', $version)) {
@@ -35,9 +35,21 @@ class InstagramFeed
 
         $client = Http::withToken($token)->acceptJson()->connectTimeout(3)->timeout(8)
             ->withoutRedirecting();
-        $base = 'https://graph.instagram.com/'.$version;
-        $response = $client->get($base.'/me', ['fields' => 'id,user_id,username']);
-        $account = $response->json();
+        $base = ($facebook ? 'https://graph.facebook.com/' : 'https://graph.instagram.com/').$version;
+        $response = $client->get($base.'/me', [
+            'fields' => $facebook ? 'id,instagram_business_account{id,username}' : 'id,user_id,username',
+        ]);
+        $profile = $response->json();
+        if ($facebook) {
+            $expectedPage = (string) config('services.instagram_feed.facebook_page_id');
+            if (!ctype_digit($expectedPage) || (string) ($profile['id'] ?? '') !== $expectedPage) {
+                throw new RuntimeException('The token is not for the configured Facebook Page.');
+            }
+            $account = $profile['instagram_business_account'] ?? [];
+        } else {
+            $account = $profile['data'][0] ?? $profile;
+        }
+
         $id = (string) ($account['user_id'] ?? $account['id'] ?? '');
         if (!$response->successful() || !ctype_digit($id) ||
             strtolower((string) ($account['username'] ?? '')) !== self::HANDLE) {
