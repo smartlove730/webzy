@@ -16,6 +16,8 @@ class HomepageStoryTest extends TestCase
             $response->assertSee('id="'.$chapter.'"', false);
         }
         $response->assertSee('From an idea', false);
+        $response->assertSee('Webzy is a web development agency in Mohali, India.');
+        $response->assertSee('Explore custom website development');
         $response->assertSee('SELECTED WEBZY-OWNED PRODUCTS', false);
         $response->assertSee('https://postzy.webzy.co.in', false);
         $response->assertSee(route('contact'), false);

@@ -13,12 +13,15 @@ use App\Models\Page;
  */
 class PortfolioController extends Controller
 {
+    private const POSTZY_SLUG = 'postzy-modern-blog-news-platform';
+
     /**
      * Display a list of portfolio items.
      */
     public function index(): View
     {
         $projects = Portfolio::where('status', true)->orderBy('project_date', 'desc')->paginate(12);
+        $projects->through(fn (Portfolio $project) => $this->withCurrentProductCopy($project));
         $page = Page::where('slug', 'portfolio')->first();
         return view('front.portfolio.index', compact('projects', 'page'));
     }
@@ -28,40 +31,49 @@ class PortfolioController extends Controller
      */
     public function show(string $slug): View
     {
-        $project = Portfolio::where('status', true)->where('slug', $slug)->firstOrFail();
+        $project = $this->withCurrentProductCopy(Portfolio::where('status', true)->where('slug', $slug)->firstOrFail());
         return view('front.portfolio.show', compact('project'));
     }
 
     /**
-     * Case-study data for each portfolio slug. Returns technologies, features,
-     * and the role description used by the case-study Blade template. Only
-     * slugs listed here have a published case study.
+     * The legacy slug and CMS row remain intact, but the public pages should
+     * describe the current product, not the former editorial CMS.
+     */
+    private function withCurrentProductCopy(Portfolio $project): Portfolio
+    {
+        if ($project->slug !== self::POSTZY_SLUG) {
+            return $project;
+        }
+
+        return $project->forceFill([
+            'title' => 'Postzy: Social Publishing & Scheduling',
+            'category' => 'Webzy-owned product',
+            'short_description' => 'Plan, schedule and manage social content from one workspace.',
+            'description' => '<p>Postzy is a Webzy-owned social publishing platform. It gives teams one workspace to plan content and schedule posts for connected social accounts.</p><p>The goal is to make it easier to coordinate publishing across channels without switching between separate tools for each post.</p>',
+            'website_url' => 'https://postzy.webzy.co.in/',
+            'meta_title' => 'Postzy Social Publishing Platform | Webzy Portfolio',
+            'meta_description' => 'Meet Postzy, a Webzy-owned product for planning and scheduling social posts from one workspace. Visit the live platform.',
+            'image' => null, // The CMS image belongs to the former blog platform.
+            'client_name' => null,
+            'project_date' => null,
+            'location' => null,
+        ]);
+    }
+
+    /**
+     * Case-study data shown for published portfolio entries with a case study.
      */
     private static function caseStudyData(): array
     {
         return [
-            'postzy-modern-blog-news-platform' => [
-                'technologies' => [
-                    'Laravel 10',
-                    'PHP 8.1',
-                    'MySQL',
-                    'Blade Templates',
-                    'Vite',
-                    'CSS3 / Cinematic UI',
-                    'JavaScript',
-                    'SEO Tooling',
-                ],
+            self::POSTZY_SLUG => [
+                'technologies' => [],
                 'features' => [
-                    'Multi-category article management with rich-text editor',
-                    'Automated SEO meta-tag generation for every post',
-                    'Dark-mode cinematic front-end design',
-                    'Social sharing integrations',
-                    'Responsive layout for mobile, tablet, and desktop',
-                    'XML sitemap and robots.txt configuration',
-                    'Admin CMS for content management',
-                    'Newsletter subscription system',
+                    'Plan content for connected social accounts',
+                    'Schedule posts for future publishing',
+                    'Manage social publishing from one workspace',
                 ],
-                'role' => 'Webzy designed and developed Postzy end-to-end as an in-house product. This included UI/UX design, full-stack Laravel development, CMS implementation, SEO setup, and deployment on a Webzy subdomain.',
+                'role' => 'Webzy built Postzy as an in-house product for planning and scheduling social content.',
             ],
         ];
     }
@@ -71,7 +83,7 @@ class PortfolioController extends Controller
      */
     public function caseStudy(string $slug): View
     {
-        $project = Portfolio::where('status', true)->where('slug', $slug)->firstOrFail();
+        $project = $this->withCurrentProductCopy(Portfolio::where('status', true)->where('slug', $slug)->firstOrFail());
 
         $data = self::caseStudyData();
 

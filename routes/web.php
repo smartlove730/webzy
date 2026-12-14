@@ -44,6 +44,8 @@ Route::get('/faqs', fn() => view('front.faqs'))->name('faqs');
 // Product redirects
 Route::get('/wapzy', fn() => redirect('https://wapzy.webzy.co.in'));
 Route::get('/invgen', fn() => redirect('https://invoice.webzy.co.in'));
+Route::permanentRedirect('/postzy', 'https://postzy.webzy.co.in/');
+Route::permanentRedirect('/index.php/postzy', 'https://postzy.webzy.co.in/');
 
 // Legacy auth/welcome compatibility routes
 Route::get('/home', fn () => redirect()->route('home', [], 301))->name('home.redirect');

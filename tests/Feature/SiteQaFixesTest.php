@@ -75,16 +75,33 @@ class SiteQaFixesTest extends TestCase
         (new PortfolioSeeder)->run();
         $slug = 'postzy-modern-blog-news-platform';
 
+        $this->get('/portfolio')->assertOk()
+            ->assertSee('Postzy: Social Publishing &amp; Scheduling', false)
+            ->assertSee('Webzy-owned product')
+            ->assertDontSee('Modern Blog &amp; News Platform', false);
         $overview = $this->get('/portfolio/'.$slug)->assertOk()
-            ->assertSee('<title>Postzy – Blog &amp; News Platform | Webzy Portfolio</title>', false);
+            ->assertSee('<title>Postzy Social Publishing Platform | Webzy Portfolio</title>', false)
+            ->assertSee('https://postzy.webzy.co.in/', false)
+            ->assertDontSee('portfolio/postzy.jpg', false);
         $study = $this->get('/portfolio/'.$slug.'/case-study')->assertOk()
-            ->assertSee('<title>Postzy Blog Platform: Development Case Study | Webzy</title>', false);
+            ->assertSee('<title>Postzy Social Scheduling: Development Case Study | Webzy</title>', false)
+            ->assertSee('Schedule posts for future publishing')
+            ->assertSee('https://postzy.webzy.co.in/', false)
+            ->assertDontSee('Multi-category article management');
+        $this->assertDatabaseHas('portfolio', ['slug' => $slug, 'client_name' => 'Postzy']);
 
         preg_match('/<meta name="description" content="([^"]+)"/', $overview->getContent(), $overviewMeta);
         preg_match('/<meta name="description" content="([^"]+)"/', $study->getContent(), $studyMeta);
         $this->assertNotEmpty($overviewMeta[1]);
         $this->assertNotEmpty($studyMeta[1]);
         $this->assertNotSame($overviewMeta[1], $studyMeta[1]);
+    }
+
+    public function test_legacy_postzy_urls_redirect_to_the_live_product(): void
+    {
+        foreach (['/postzy', '/index.php/postzy'] as $legacyUrl) {
+            $this->get($legacyUrl)->assertStatus(301)->assertRedirect('https://postzy.webzy.co.in');
+        }
     }
 
     public function test_legacy_maintenance_route_is_not_registered(): void

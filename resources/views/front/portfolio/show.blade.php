@@ -53,6 +53,14 @@
                     {!! $project->description !!}
                 </div>
 
+                @if($project->slug === 'postzy-modern-blog-news-platform')
+                    <div style="margin-top:2rem;">
+                        <a href="{{ route('portfolio.case-study', $project->slug) }}">Read the Postzy social publishing case study</a>
+                        <span aria-hidden="true"> · </span>
+                        <a href="{{ $project->website_url }}" rel="noopener noreferrer" target="_blank">Visit Postzy</a>
+                    </div>
+                @endif
+
                 {{-- CTA --}}
                 <div style="margin-top:3rem;text-align:center;">
                     <a href="{{ route('contact') }}" class="btn btn-primary">
