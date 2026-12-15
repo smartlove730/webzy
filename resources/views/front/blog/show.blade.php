@@ -73,12 +73,23 @@
 
                     {{-- Article Content --}}
                     <div class="cin-glass-panel cin-blog-content" id="blog-content">
+                        @php($nextStep = config('blog_next_steps.'.$post->slug))
+                        @if(!empty($nextStep['disclosure']))
+                            <p>{{ $nextStep['disclosure'] }}</p>
+                        @endif
                         {!! $post->content !!}
                         <aside style="margin-top:2rem;">
-                            <h2>Planning your next website project?</h2>
-                            <p>Explore our <a href="{{ route('services') }}">web design and development services</a>,
-                                browse the <a href="{{ route('portfolio') }}">Webzy project portfolio</a>,
-                                or <a href="{{ route('contact') }}">discuss your requirements with our team</a>.</p>
+                            @if($nextStep)
+                                <h2>{{ $nextStep['heading'] }}</h2>
+                                <p>{{ $nextStep['intro'] }}</p>
+                                <p><a href="{{ route('services.show', $nextStep['service']) }}">{{ $nextStep['label'] }}</a>
+                                    or <a href="{{ route('contact') }}">tell us about your project</a>.</p>
+                            @else
+                                <h2>Planning your next website project?</h2>
+                                <p>Explore our <a href="{{ route('services') }}">web design and development services</a>,
+                                    browse the <a href="{{ route('portfolio') }}">Webzy project portfolio</a>,
+                                    or <a href="{{ route('contact') }}">discuss your requirements with our team</a>.</p>
+                            @endif
                         </aside>
                     </div>
 
