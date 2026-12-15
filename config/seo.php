@@ -56,6 +56,13 @@ return [
             'intro' => 'A custom business website should make it easy for visitors to understand your services and take the next step. We plan the page structure, responsive layouts and content management around your audience, whether you need a company website, customer portal or web application.',
             'details_heading' => 'What to include in your website brief',
             'details' => ['The pages, audiences and enquiries your website needs to support.', 'Content editing, forms, account areas and third-party integrations.', 'Mobile usability, search-friendly page structure and launch requirements.'],
+            'brief_heading' => 'What to send for a website quote',
+            'brief' => 'Tell us what customers should be able to do on the site: call, book, request a quote, or sign in. For a redesign, share your current URL and the pages you want to keep. We can scope the build and plan redirects before anything moves.',
+            'guides' => [
+                'how-much-does-a-website-cost-in-india-in-2025-a-honest-breakdown' => 'What goes into the cost of a business website?',
+                '5-signs-your-business-website-is-costing-you-customers-and-how-to-fix-each-one' => 'Five signs your business website needs a redesign',
+            ],
+            'cta' => 'Request a website quote',
         ],
         'ecommerce-solutions' => [
             'title' => 'Ecommerce Website Development in India | Webzy',
@@ -65,6 +72,12 @@ return [
             'intro' => 'Ecommerce website development brings your catalogue, checkout and order management together. We design online stores around how your customers browse and buy, with mobile-friendly product pages and the integrations your business needs to manage orders.',
             'details_heading' => 'Plan your ecommerce store',
             'details' => ['Product categories, variants, stock management and catalogue size.', 'Payment gateway, shipping and order notification requirements.', 'Customer accounts, product discovery and a clear checkout journey.'],
+            'brief_heading' => 'What to test before opening your online store',
+            'brief' => 'Place a test order on a phone and check what happens after a successful or failed payment. Verify delivery charges, confirmation messages and how stock changes. If you are moving an existing store, include product URLs and catalogue data in the migration brief.',
+            'guides' => [
+                'how-to-launch-a-successful-e-commerce-website-in-india-the-complete-2025-guide' => 'How to plan an ecommerce launch in India',
+            ],
+            'cta' => 'Discuss your online store',
         ],
         'mobile-app-development' => [
             'title' => 'Mobile App Development Services in India | Webzy',
@@ -101,6 +114,13 @@ return [
             'intro' => 'SEO starts with understanding the searches that matter to your business and making your website easy to discover and use. We combine keyword research, technical SEO and on-page optimisation with content planning for the services you actually offer.',
             'details_heading' => 'Build an SEO plan around measurable goals',
             'details' => ['Relevant search topics and the landing pages that answer them.', 'Crawlability, page structure, internal links and useful descriptions.', 'Search impressions, qualified enquiries and content improvements over time.'],
+            'brief_heading' => 'What to fix first in an SEO audit',
+            'brief' => 'Start with pages that already get impressions for searches tied to your services. Check that Google can index them, that each page answers the search, and that visitors can take the next step. For a local business, check that service areas and contact details match your Google Business Profile.',
+            'guides' => [
+                'local-seo-checklist-small-businesses-india' => 'Local SEO checklist for small businesses',
+                'seo-vs-geo-vs-aeo' => 'How SEO, GEO and AEO differ',
+            ],
+            'cta' => 'Discuss an SEO audit',
         ],
     ],
 ];

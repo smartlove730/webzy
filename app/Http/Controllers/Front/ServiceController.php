@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use Illuminate\View\View;
 use App\Models\Service;
+use App\Models\BlogPost;
 use App\Models\Page;
 
 /**
@@ -31,6 +32,12 @@ class ServiceController extends Controller
     public function show(string $slug): View
     {
         $service = Service::where('status', true)->where('slug', $slug)->firstOrFail();
-        return view('front.services.show', compact('service'));
+        $guides = config('seo.services.'.$service->slug.'.guides', []);
+        $publishedGuides = $guides
+            ? BlogPost::published()->whereIn('slug', array_keys($guides))->pluck('slug')->flip()
+            : collect();
+        $serviceGuides = array_intersect_key($guides, $publishedGuides->all());
+
+        return view('front.services.show', compact('service', 'serviceGuides'));
     }
 }

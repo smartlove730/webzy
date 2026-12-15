@@ -32,7 +32,14 @@
 
 ### Deployment maintenance
 
-Run `php artisan optimize:clear` from the hosting terminal or deployment job when you need to clear caches. Do not expose deployment maintenance through a public web route.
+After deploying new code, rebuild any production Laravel caches from the deployed release directory using the same PHP CLI version as the site. In particular, changes under `config/` do not appear while the old config cache is active:
+
+```bash
+php artisan config:cache
+php artisan view:cache
+```
+
+Smoke-test a changed URL on the live site. For service and guide changes, check that the page shows its new copy and that its links land on the expected pages. Avoid clearing the entire application cache just to refresh config or views. Do not expose deployment maintenance through a public web route.
 
 ### Composer troubleshooting
 
