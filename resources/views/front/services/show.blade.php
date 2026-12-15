@@ -44,14 +44,26 @@
                                 <li style="margin-bottom:0.4rem;">{{ $detail }}</li>
                             @endforeach
                         </ul>
+                        @isset($serviceContent['brief_heading'], $serviceContent['brief'])
+                            <h2 style="font-family:var(--font-heading);color:#fff;font-size:1.4rem;margin:2rem 0 0.75rem;">{{ $serviceContent['brief_heading'] }}</h2>
+                            <p style="color:var(--text-muted);">{{ $serviceContent['brief'] }}</p>
+                        @endisset
+                        @if($serviceGuides)
+                            <h2 style="font-family:var(--font-heading);color:#fff;font-size:1.4rem;margin:2rem 0 0.75rem;">Related guides</h2>
+                            <ul style="padding-left:1.5rem;color:var(--text-muted);">
+                                @foreach($serviceGuides as $slug => $label)
+                                    <li><a href="{{ route('blog.show', $slug) }}" style="color:var(--secondary);">{{ $label }}</a></li>
+                                @endforeach
+                            </ul>
+                        @endif
                         <p style="margin-top:1.5rem;color:var(--text-muted);">See our <a href="{{ route('portfolio') }}" style="color:var(--secondary);text-decoration:none;">website development portfolio</a>,
                             read <a href="{{ route('faqs') }}" style="color:var(--secondary);text-decoration:none;">answers about pricing and project timelines</a>,
                             or explore <a href="{{ route('services') }}" style="color:var(--secondary);text-decoration:none;">all Webzy services</a>.</p>
                     </section>
                 @endif
                 <div style="margin-top: 3rem; text-align: center;">
-                    <a href="{{ url('/contact-us') }}" class="btn btn-primary">
-                        Start Your Project <i class="fa fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                    <a href="{{ route('contact') }}" class="btn btn-primary">
+                        {{ $serviceContent['cta'] ?? 'Start Your Project' }} <i class="fa fa-arrow-right" style="margin-left: 0.5rem;"></i>
                     </a>
                 </div>
             </div>
