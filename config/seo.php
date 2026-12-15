@@ -43,8 +43,8 @@ return [
     ],
     'case_studies' => [
         'postzy-modern-blog-news-platform' => [
-            'title' => 'Postzy Blog Platform: Development Case Study | Webzy',
-            'description' => 'Explore how Webzy built an editorial CMS for Postzy, including article categories, SEO metadata, social sharing and newsletter subscriptions.',
+            'title' => 'Postzy Social Scheduling: Development Case Study | Webzy',
+            'description' => 'See how Webzy built Postzy to help teams plan content, schedule posts and manage social publishing for connected accounts in one workspace.',
         ],
     ],
     'services' => [

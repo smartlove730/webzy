@@ -26,7 +26,7 @@
                     <div class="story-eyebrow"><span class="status-dot"></span> WEBZY / CREATIVE THINKING. DIGITAL CRAFT.</div>
                     <h1 id="hero-title">From an idea<br>to a digital<br><em>reality.</em></h1>
                     <div class="hero-bottom">
-                        <p>We bring ambitious ideas to life.<br>Through thoughtful design, powerful development,<br class="desktop-break"> and a connected approach to growth.</p>
+                        <p>Webzy is a web development agency in Mohali, India.<br>We build business websites, ecommerce stores,<br class="desktop-break"> and custom web applications.</p>
                         <a class="story-button" href="{{ route('contact') }}">Let’s build something <span aria-hidden="true">↗</span></a>
                     </div>
                     <a class="story-scroll" href="#idea"><span class="scroll-track" aria-hidden="true"></span> SCROLL TO BRING IT TO LIFE <span aria-hidden="true">↓</span></a>
@@ -60,7 +60,7 @@
                     <h2 id="development-title" data-heading>Beautiful outside.<br><em>Powerful within.</em></h2>
                     <p class="scene-description">Behind every effortless experience is considered engineering. We connect design, data, and functionality to build digital products your business can depend on.</p>
                     <div class="build-capabilities"><span>Business websites</span><span>E-commerce</span><span>Custom software</span><span>Mobile applications</span><span>SaaS platforms</span><span>Content management</span></div>
-                    <a class="story-text-link" href="{{ route('services') }}">Discover what we can build <span aria-hidden="true">↗</span></a>
+                    <a class="story-text-link" href="{{ route('services.show', 'custom-website-development') }}">Explore custom website development <span aria-hidden="true">↗</span></a>
                 </div></div>
             </section>
 

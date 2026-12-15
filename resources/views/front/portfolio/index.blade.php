@@ -9,12 +9,7 @@
             <span class="cin-section-label">Our Work</span>
             <h1 class="cin-page-hero__title text-gradient">Website Design & Development Portfolio</h1>
             <p class="cin-page-hero__desc">
-                @if(optional($page)->content)
-                    {!! strip_tags($page->content) !!}
-                @else
-                    Explore our latest projects — each one a testament to our commitment
-                    to exceptional design and engineering.
-                @endif
+                Explore website design and development work, including Webzy-owned products such as Postzy.
             </p>
             <div class="cin-breadcrumb">
                 <a href="{{ route('home') }}">Home</a>
@@ -48,7 +43,7 @@
                             @if($project->slug === 'postzy-modern-blog-news-platform')
                                 <a href="{{ route('portfolio.case-study', $project->slug) }}"
                                    class="cin-service-link">
-                                    View Case Study <i class="fa fa-arrow-right"></i>
+                                    Read the Postzy social publishing case study <i class="fa fa-arrow-right"></i>
                                 </a>
                             @else
                                 <a href="{{ route('portfolio.show', $project->slug) }}"
