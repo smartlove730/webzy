@@ -63,7 +63,7 @@
         <div class="footer-col">
             <h4>Newsletter</h4>
             <p>Subscribe to receive news and updates.</p>
-            <form action="{{ route('newsletter.subscribe') }}" method="POST" class="footer-newsletter">
+            <form action="{{ route('newsletter.subscribe') }}" method="POST" class="footer-newsletter" data-clarity-mask="true">
                 @csrf
                 <input type="email" name="email" placeholder="Your email" aria-label="Email address" required>
                 <button type="submit">Subscribe</button>
