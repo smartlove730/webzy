@@ -62,5 +62,6 @@
     })();
     </script>
     <!--End of Tawk.to Script-->
+    @include('front.partials.clarity-consent')
 </body>
 </html>

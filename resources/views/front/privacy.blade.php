@@ -55,6 +55,7 @@
                 <p style="margin-bottom: 2rem;">
                     Our website uses "cookies" to enhance user experience. You can choose to set your web browser to refuse cookies or to alert you when cookies are being sent. If you do so, note that some parts of the site may not function properly.
                 </p>
+                <p>On selected public pages, Webzy offers optional Microsoft Clarity analytics, including page interaction recordings and heatmaps, to improve the site. Clarity does not load before you opt in. You can change your choice at any time using Analytics preferences at the bottom of this page. See the <a href="https://privacy.microsoft.com/privacystatement" rel="noopener noreferrer">Microsoft Privacy Statement</a>.</p>
 
                 <h2 style="color: #fff; font-size: 1.5rem; margin-bottom: 1rem;">6. Changes to This Privacy Policy</h2>
                 <p style="margin-bottom: 2rem;">
