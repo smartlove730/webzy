@@ -40,21 +40,18 @@
                     </div>
                 </div>
                 <div class="cin-reveal-right">
-                    <div class="cin-glass-panel" style="padding:3rem;text-align:center;">
-                        <div class="cin-stat-row" style="flex-direction:column;gap:2.5rem;">
-                            <div class="cin-stat" style="align-items:center;">
-                                <span class="cin-stat__value cin-counter" data-target="150" data-suffix="+">0</span>
-                                <span class="cin-stat__label">Projects Delivered</span>
-                            </div>
-                            <div class="cin-stat" style="align-items:center;">
-                                <span class="cin-stat__value cin-counter" data-target="98" data-suffix="%">0</span>
-                                <span class="cin-stat__label">Client Satisfaction</span>
-                            </div>
-                            <div class="cin-stat" style="align-items:center;">
-                                <span class="cin-stat__value cin-counter" data-target="12" data-suffix="+">0</span>
-                                <span class="cin-stat__label">Years of Experience</span>
-                            </div>
-                        </div>
+                    <div class="cin-glass-panel" style="padding:clamp(1.5rem, 5vw, 3rem);">
+                        <span class="cin-section-label">What We Build</span>
+                        <h2 class="cin-feature-title">See what we built with Postzy</h2>
+                        <p class="cin-feature-text">
+                            Webzy builds business websites, online stores and custom web applications.
+                            Postzy is our own tool for planning and scheduling social posts.
+                        </p>
+                        <p style="margin-top:1.25rem;">
+                            <a href="{{ route('portfolio.case-study', ['slug' => 'postzy-modern-blog-news-platform']) }}" class="btn">
+                                Read the Postzy case study
+                            </a>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -110,52 +107,6 @@
                         Fast, accessible, and optimized. We engineer experiences
                         that perform flawlessly at scale.
                     </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ══ JOURNEY TIMELINE ══ --}}
-    <section class="cin-page-section">
-        <div class="container">
-            <div class="cin-section-header cin-reveal">
-                <span class="cin-section-label">Our Journey</span>
-                <h2 class="cin-section-title text-gradient">Milestones</h2>
-                <div class="cin-divider"></div>
-            </div>
-
-            <div class="cin-timeline">
-                <div class="cin-timeline-item cin-reveal">
-                    <div class="cin-timeline-dot"></div>
-                    <div class="cin-timeline-content cin-glass-panel">
-                        <span class="cin-timeline-year">2014</span>
-                        <h3 class="cin-feature-title">Founded</h3>
-                        <p class="cin-feature-text">Started as a two-person studio with a dream to redefine web experiences.</p>
-                    </div>
-                </div>
-                <div class="cin-timeline-item cin-reveal">
-                    <div class="cin-timeline-dot"></div>
-                    <div class="cin-timeline-content cin-glass-panel">
-                        <span class="cin-timeline-year">2017</span>
-                        <h3 class="cin-feature-title">50 Projects Milestone</h3>
-                        <p class="cin-feature-text">Crossed our first major milestone and expanded the team to 10 specialists.</p>
-                    </div>
-                </div>
-                <div class="cin-timeline-item cin-reveal">
-                    <div class="cin-timeline-dot"></div>
-                    <div class="cin-timeline-content cin-glass-panel">
-                        <span class="cin-timeline-year">2020</span>
-                        <h3 class="cin-feature-title">3D & WebGL Division</h3>
-                        <p class="cin-feature-text">Launched our interactive 3D division, pioneering immersive web experiences.</p>
-                    </div>
-                </div>
-                <div class="cin-timeline-item cin-reveal">
-                    <div class="cin-timeline-dot"></div>
-                    <div class="cin-timeline-content cin-glass-panel">
-                        <span class="cin-timeline-year">2024</span>
-                        <h3 class="cin-feature-title">Global Reach</h3>
-                        <p class="cin-feature-text">Serving clients across 15+ countries with a fully remote-first culture.</p>
-                    </div>
                 </div>
             </div>
         </div>
