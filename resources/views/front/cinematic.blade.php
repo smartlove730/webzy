@@ -105,5 +105,6 @@
         @endforeach
     </nav>
     <div class="story-progress" aria-hidden="true"><span></span></div>
+    @include('front.partials.clarity-consent')
 </body>
 </html>

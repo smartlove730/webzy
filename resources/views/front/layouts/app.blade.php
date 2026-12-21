@@ -112,5 +112,6 @@ s0.parentNode.insertBefore(s1,s0);
     @endif
 
     @stack('scripts')
+    @include('front.partials.clarity-consent')
 </body>
 </html>
